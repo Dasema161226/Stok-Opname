@@ -646,7 +646,7 @@
     const cancelBtn = $('btn-cancel-reset');
     btn.disabled = true;
     cancelBtn.disabled = true;
-    btn.innerHTML = '<span class="btn-spinner" aria-label="Memproses"></span>';
+    btn.innerHTML = '<span class="btn-loading-dots" aria-label="Memuat"><span></span><span></span><span></span></span>';
 
     try {
       const latest = await window.StockApi.fetchResults();

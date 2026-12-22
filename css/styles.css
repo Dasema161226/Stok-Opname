@@ -715,18 +715,26 @@ html, body {
   flex-shrink: 0;
 }
 
-.btn-spinner {
-  width: 20px;
-  height: 20px;
-  border: 2.6px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #FFFFFF;
-  border-radius: 50%;
-  display: inline-block;
-  animation: btnSpin 0.7s linear infinite;
+.btn-loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-@keyframes btnSpin {
-  to { transform: rotate(360deg); }
+.btn-loading-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  animation: dotWave 0.9s ease-in-out infinite;
+}
+
+.btn-loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.btn-loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes dotWave {
+  0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+  40% { transform: scale(1.15); opacity: 1; }
 }
 
 .reset-danger-card {
@@ -1183,6 +1191,13 @@ html, body {
   font-family: inherit;
   font-size: 14px;
   color: var(--text-900);
+}
+
+.search-bar-card input::-webkit-search-cancel-button,
+.search-bar-card input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .clear-search-btn {

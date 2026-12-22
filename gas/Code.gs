@@ -368,7 +368,7 @@ function handleResetResults_() {
 
   return {
     success: true,
-    message: 'Semua data pada sheet Hasil_Stok_Opname berhasil dibersihkan.'
+    message: 'Semua data hasil stok opname berhasil dibersihkan.'
   };
 }
 
