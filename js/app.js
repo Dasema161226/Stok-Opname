@@ -13,7 +13,8 @@
     pendingBackupItems: [],
     pendingPhoto: null, // { dataUrl, mimeType, sizeKb, name }
     isSaving: false,
-    modalRowIndex: null
+    modalRowIndex: null,
+    modalRowItem: null
   };
 
   /* =========================================================
@@ -546,6 +547,7 @@
 
   function openResultDetailModal(row) {
     state.modalRowIndex = row.rowIndex;
+    state.modalRowItem = row;
     let photoHtml = '<span style="color:#64748B;">Tidak ada lampiran foto</span>';
     if (row.linkFoto) {
       photoHtml = `<a href="${escapeHtml(row.linkFoto)}" target="_blank" rel="noopener" style="color:#1D6FE2;font-weight:700;">Buka Foto di Google Drive &rsaquo;</a>`;
@@ -567,6 +569,48 @@
   function closeDetailModal() {
     $('detail-modal').classList.add('hidden');
     state.modalRowIndex = null;
+    state.modalRowItem = null;
+  }
+
+  function openDeleteRowModal() {
+    if (!state.modalRowIndex) return;
+    const item = state.modalRowItem;
+    if (item && item.namaBarang) {
+      $('delete-row-desc').innerHTML =
+        'Data <strong>' + escapeHtml(item.namaBarang) + '</strong> (Qty: <strong>' +
+        escapeHtml(item.qty) + '</strong>) akan dihapus. Lanjutkan?';
+    } else {
+      $('delete-row-desc').textContent = 'Baris data ini akan dihapus permanen. Lanjutkan?';
+    }
+    $('delete-row-confirm-modal').classList.remove('hidden');
+  }
+
+  function closeDeleteRowModal() {
+    $('delete-row-confirm-modal').classList.add('hidden');
+  }
+
+  async function handleConfirmDeleteRow() {
+    if (!state.modalRowIndex) return;
+    const rowIndex = state.modalRowIndex;
+    const btn = $('btn-confirm-delete-row');
+    const cancelBtn = $('btn-cancel-delete-row');
+    btn.disabled = true;
+    cancelBtn.disabled = true;
+    btn.innerHTML = '<span class="btn-loading-dots" aria-label="Menghapus"><span></span><span></span><span></span></span>';
+
+    try {
+      await window.StockApi.deleteResult(rowIndex);
+      closeDeleteRowModal();
+      closeDetailModal();
+      showToast('Baris data berhasil dihapus.', 'success');
+      loadResultsFromServer();
+    } catch (err) {
+      showToast('Gagal menghapus: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      cancelBtn.disabled = false;
+      btn.textContent = 'Ya, Hapus';
+    }
   }
 
   function buildExcelResumeWorkbook(source, includeDetailSheet) {
@@ -872,18 +916,12 @@
     $('detail-modal').addEventListener('click', function (e) {
       if (e.target === $('detail-modal')) closeDetailModal();
     });
-    $('btn-modal-delete').addEventListener('click', async function () {
-      if (!state.modalRowIndex) return;
-      if (!confirm('Yakin ingin menghapus baris data ini?')) return;
-      try {
-        await window.StockApi.deleteResult(state.modalRowIndex);
-        closeDetailModal();
-        showToast('Baris data berhasil dihapus.', 'success');
-        loadResultsFromServer();
-      } catch (err) {
-        showToast('Gagal menghapus: ' + err.message, 'error');
-      }
+    $('btn-modal-delete').addEventListener('click', openDeleteRowModal);
+    $('btn-cancel-delete-row').addEventListener('click', closeDeleteRowModal);
+    $('delete-row-confirm-modal').addEventListener('click', function (e) {
+      if (e.target === $('delete-row-confirm-modal')) closeDeleteRowModal();
     });
+    $('btn-confirm-delete-row').addEventListener('click', handleConfirmDeleteRow);
 
     // Pengaturan: Simpan Nama User
     $('form-user-name').addEventListener('submit', function (e) {
@@ -937,6 +975,10 @@
     });
     // Bridge tombol Back native Android (kembali ke Home dulu sebelum keluar)
     window.__handleAndroidBack = function () {
+      if (!$('delete-row-confirm-modal').classList.contains('hidden')) {
+        closeDeleteRowModal();
+        return 'handled';
+      }
       if (!$('reset-confirm-modal').classList.contains('hidden')) {
         closeResetConfirmModal();
         return 'handled';
@@ -960,6 +1002,11 @@
 
     // Handler tombol Back Browser
     window.addEventListener('popstate', function (e) {
+      if (!$('delete-row-confirm-modal').classList.contains('hidden')) {
+        closeDeleteRowModal();
+        window.history.pushState({ screen: state.currentScreen }, '');
+        return;
+      }
       if (!$('reset-confirm-modal').classList.contains('hidden')) {
         closeResetConfirmModal();
         window.history.pushState({ screen: state.currentScreen }, '');

@@ -627,9 +627,22 @@ html, body {
   font-family: inherit;
   font-weight: 700;
   font-size: 13px;
-  height: 42px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   cursor: pointer;
+  outline: none;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.btn-outline-danger:hover {
+  background: #FEE2E2;
+}
+
+.btn-outline-danger:focus,
+.btn-primary-navy:focus,
+.btn-outline-slate:focus,
+.btn-danger-solid:focus {
+  outline: none;
 }
 
 .btn-danger-solid {
@@ -2215,9 +2228,10 @@ html, body {
   width: 100%;
   max-width: 380px;
   background: #FFFFFF;
-  border-radius: 18px;
+  border-radius: 24px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
+  animation: sheetSpringUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-header {
