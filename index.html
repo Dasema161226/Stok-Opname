@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A3D82" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Stock Opname Gudang</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <!-- SheetJS untuk Ekspor Excel (.xlsx) asli -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-viewport">
+    <div class="app-shell" id="app-shell">
+
+      <!-- =========================================================
+           SCREEN 1: SPLASH SCREEN
+           ========================================================= -->
+      <section class="screen active" id="screen-splash" data-screen="splash">
+        <div class="splash-bg-warehouse" aria-hidden="true"></div>
+        <div class="splash-content">
+          <div class="brand-logo-wrap brand-logo-lg" id="splash-logo"></div>
+          <h1 class="brand-title">Stock Opname</h1>
+          <p class="brand-subtitle">Gudang</p>
+          <p class="brand-tagline">Akurat, Cepat dan Efisien</p>
+          <div class="tagline-swoosh" aria-hidden="true">
+            <svg viewBox="0 0 220 18" fill="none">
+              <path d="M8 12C64 3 145 2 212 9" stroke="#F5B731" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="splash-loader">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="splash-wave" aria-hidden="true">
+          <svg viewBox="0 0 430 130" preserveAspectRatio="none">
+            <path d="M0,78 C120,42 290,92 430,22 L430,130 L0,130 Z" fill="#F5B731"/>
+            <path d="M0,92 C140,122 285,36 430,68 L430,130 L0,130 Z" fill="#093877"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 2: LOGIN OPERATOR
+           ========================================================= -->
+      <section class="screen" id="screen-login" data-screen="login">
+        <div class="top-accent-strip"></div>
+        <div class="login-scroll">
+          <div class="login-header">
+            <div class="brand-logo-wrap brand-logo-md" id="login-logo"></div>
+            <h2 class="brand-title-sm">Stock Opname</h2>
+            <p class="brand-subtitle-sm">Gudang</p>
+          </div>
+
+          <form class="login-card" id="login-form" novalidate>
+            <h3 class="login-card-title">Login Operator</h3>
+
+            <div class="input-icon-group">
+              <span class="input-left-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input type="text" id="login-username" placeholder="Username" autocomplete="username" required />
+            </div>
+
+            <div class="input-icon-group">
+              <span class="input-left-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required />
+              <button type="button" class="input-right-btn" id="toggle-password" aria-label="Tampilkan Password">
+                <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+
+            <button type="submit" class="btn-primary-gradient btn-login-submit">
+              <span>Masuk</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+
+            <p class="login-hint">Default: <strong>operator</strong> / <strong>123456</strong></p>
+          </form>
+        </div>
+
+        <div class="bottom-forklift-bg" id="login-forklift-bg" aria-hidden="true"></div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 3: HOME / DASHBOARD OPERATOR
+           ========================================================= -->
+      <section class="screen" id="screen-home" data-screen="home">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" id="btn-open-drawer" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Stock Opname</h2>
+          <button type="button" class="app-bar-btn" id="btn-home-refresh" aria-label="Segarkan Data">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-body home-body">
+          <!-- Connection Banner (if GAS URL not set yet) -->
+          <div class="demo-banner hidden" id="demo-banner">
+            <div class="demo-banner-text">
+              <strong>Mode Pratinjau / Lokal</strong>
+              <span>Atur URL Web App Code.gs di Pengaturan untuk sinkronisasi Google Sheet &amp; Drive.</span>
+            </div>
+            <button type="button" class="demo-banner-btn" data-nav="pengaturan">Atur</button>
+          </div>
+
+          <!-- Greeting Card -->
+          <div class="greeting-card">
+            <div class="avatar-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="greeting-text">
+              <h3 id="home-greeting-name">Hallo, Operator</h3>
+              <p>Selamat bekerja!</p>
+            </div>
+          </div>
+
+          <!-- Hero CTA Button -->
+          <button type="button" class="hero-action-card" id="btn-mulai-opname">
+            <div class="hero-action-icon">
+              <svg viewBox="0 0 36 36" fill="none">
+                <path d="M5 10V7a2 2 0 0 1 2-2h3M26 5h3a2 2 0 0 1 2 2v3M31 26v3a2 2 0 0 1-2 2h-3M10 31H7a2 2 0 0 1-2-2v-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M11 12v12M15 12v12M19 12v12M23 12v12M26 12v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="hero-action-label">
+              <span class="hero-label-top">Mulai</span>
+              <span class="hero-label-main">Stock Opname</span>
+            </div>
+            <span class="hero-action-chevron">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </span>
+          </button>
+
+          <!-- 2x2 Menu Grid -->
+          <div class="menu-grid">
+            <button type="button" class="menu-tile" data-nav="hasil">
+              <div class="menu-tile-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <path d="M8 4h11l6 6v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#1D6FE2"/>
+                  <path d="M19 4l6 6h-5a1 1 0 0 1-1-1V4z" fill="#93C5FD"/>
+                  <rect x="10" y="13" width="11" height="2.2" rx="1" fill="#fff"/>
+                  <rect x="10" y="18" width="11" height="2.2" rx="1" fill="#fff"/>
+                  <rect x="10" y="23" width="7" height="2.2" rx="1" fill="#fff"/>
+                </svg>
+              </div>
+              <span>Lihat Hasil</span>
+            </button>
+
+            <button type="button" class="menu-tile" data-nav="laporan">
+              <div class="menu-tile-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <rect x="5" y="18" width="4.5" height="9" rx="1.2" fill="#1D6FE2"/>
+                  <rect x="12" y="14" width="4.5" height="13" rx="1.2" fill="#1D6FE2"/>
+                  <rect x="19" y="10" width="4.5" height="17" rx="1.2" fill="#0A3D82"/>
+                  <path d="M5 12l7-5 5 3 8-6" stroke="#0A3D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="20 4 25 4 25 9" fill="none" stroke="#0A3D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span>Laporan</span>
+            </button>
+
+            <button type="button" class="menu-tile" data-nav="pengaturan">
+              <div class="menu-tile-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <path d="M19.4 4.2l.8 2.4a9.6 9.6 0 0 1 2.2 1.3l2.4-.7 2 3.5-1.8 1.8a9.8 9.8 0 0 1 0 2.6l1.8 1.8-2 3.5-2.4-.7a9.6 9.6 0 0 1-2.2 1.3l-.8 2.4h-4l-.8-2.4a9.6 9.6 0 0 1-2.2-1.3l-2.4.7-2-3.5 1.8-1.8a9.8 9.8 0 0 1 0-2.6L8 10.7l2-3.5 2.4.7a9.6 9.6 0 0 1 2.2-1.3l.8-2.4h4z" fill="#1D6FE2"/>
+                  <circle cx="17.4" cy="13.8" r="3.6" fill="#fff"/>
+                </svg>
+              </div>
+              <span>Pengaturan</span>
+            </button>
+
+            <button type="button" class="menu-tile" data-nav="tentang">
+              <div class="menu-tile-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <circle cx="16" cy="16" r="11" fill="#1D6FE2"/>
+                  <circle cx="16" cy="10.5" r="1.7" fill="#fff"/>
+                  <rect x="14.5" y="14.5" width="3" height="8.5" rx="1.5" fill="#fff"/>
+                </svg>
+              </div>
+              <span>Tentang</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bottom-forklift-bg home-bg-subtle" id="home-forklift-bg" aria-hidden="true"></div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 4: STEP 1 - CARI BARANG
+           ========================================================= -->
+      <section class="screen" id="screen-cari-barang" data-screen="cari-barang">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="home" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Stock Opname</h2>
+          <button type="button" class="app-bar-btn" id="btn-refresh-items" aria-label="Muat Ulang Daftar Barang" title="Muat ulang dari Daftar_Barang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Stepper -->
+        <div class="stepper-bar">
+          <div class="step-item active">
+            <span class="step-dot">1</span>
+            <span class="step-label">Cari Barang</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item">
+            <span class="step-dot">2</span>
+            <span class="step-label">Input Qty</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item">
+            <span class="step-dot">3</span>
+            <span class="step-label">Selesai</span>
+          </div>
+        </div>
+
+        <div class="screen-body has-sticky-footer">
+          <!-- Search input -->
+          <div class="search-bar-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="search-barang-input" placeholder="Cari Nama Barang..." autocomplete="off" />
+            <button type="button" class="clear-search-btn hidden" id="clear-search-barang" aria-label="Hapus pencarian">&times;</button>
+          </div>
+
+          <div class="section-header-row">
+            <h3 class="section-label">Hasil Pencarian</h3>
+            <span class="count-pill" id="items-count-badge">0 Barang</span>
+          </div>
+
+          <!-- Items List -->
+          <div class="items-list" id="items-list">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="sticky-footer">
+          <button type="button" class="btn-primary-navy btn-block" id="btn-pilih-barang" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/>
+              <rect x="8" y="8" width="8" height="8" rx="1"/>
+            </svg>
+            <span>Pilih Barang</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 5: STEP 2 - INPUT QTY & FOTO DOKUMENTASI
+           ========================================================= -->
+      <section class="screen" id="screen-input-qty" data-screen="input-qty">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="cari-barang" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Stock Opname</h2>
+          <div class="app-bar-spacer"></div>
+        </header>
+
+        <!-- Stepper -->
+        <div class="stepper-bar">
+          <div class="step-item completed">
+            <span class="step-dot">&#10003;</span>
+            <span class="step-label">Cari Barang</span>
+          </div>
+          <div class="step-line active"></div>
+          <div class="step-item active">
+            <span class="step-dot">2</span>
+            <span class="step-label">Input Qty</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item">
+            <span class="step-dot">3</span>
+            <span class="step-label">Selesai</span>
+          </div>
+        </div>
+
+        <form class="screen-body has-sticky-footer" id="input-qty-form" novalidate>
+          <!-- Selected Item Card -->
+          <div class="selected-item-card">
+            <div class="item-thumb-lg" id="selected-item-thumb"></div>
+            <div class="selected-item-info">
+              <p class="selected-item-code" id="selected-item-row-badge">Barang Terpilih</p>
+              <h3 class="selected-item-name" id="selected-item-name">-</h3>
+              <span class="satuan-badge" id="selected-item-satuan">Satuan : Pcs</span>
+            </div>
+          </div>
+
+          <!-- Jumlah Barang Input -->
+          <div class="form-field-block">
+            <label for="input-qty-value" class="field-label" id="label-jumlah-barang">Jumlah Barang (Pcs)</label>
+            <div class="qty-input-box">
+              <input type="number" id="input-qty-value" inputmode="decimal" min="0" step="1" value="1" required />
+              <div class="qty-spinner-col">
+                <button type="button" class="qty-spin-btn" id="btn-qty-up" aria-label="Tambah Qty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="18 15 12 9 6 15"/>
+                  </svg>
+                </button>
+                <button type="button" class="qty-spin-btn" id="btn-qty-down" aria-label="Kurangi Qty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Keterangan Opsional -->
+          <div class="form-field-block">
+            <label for="input-keterangan" class="field-label">Keterangan (Opsional)</label>
+            <div class="textarea-wrap">
+              <textarea id="input-keterangan" rows="2" placeholder="Catatan tambahan..."></textarea>
+              <span class="textarea-pencil" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Foto Dokumentasi (Simpan ke Google Drive: Dokumentasi Stok Opname) -->
+          <div class="form-field-block">
+            <div class="field-label-row">
+              <label class="field-label">Foto Dokumentasi (Google Drive)</label>
+              <span class="drive-folder-pill">Dokumentasi Stok Opname</span>
+            </div>
+
+            <div class="photo-upload-card" id="photo-upload-card">
+              <input type="file" id="input-foto-opname" accept="image/*" capture="environment" class="hidden-file-input" />
+              <input type="file" id="input-foto-galeri" accept="image/*" class="hidden-file-input" />
+
+              <div class="photo-empty-state" id="photo-empty-state">
+                <div class="photo-action-buttons">
+                  <button type="button" class="btn-photo-pick" id="btn-ambil-kamera">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    <span>Ambil Foto</span>
+                  </button>
+                  <button type="button" class="btn-photo-pick secondary" id="btn-pilih-galeri">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Galeri</span>
+                  </button>
+                </div>
+                <p class="photo-helper-text">Foto akan otomatis diunggah ke folder Drive <strong>Dokumentasi Stok Opname</strong></p>
+              </div>
+
+              <div class="photo-preview-state hidden" id="photo-preview-state">
+                <img id="photo-preview-img" src="" alt="Preview Foto Dokumentasi" />
+                <div class="photo-preview-meta">
+                  <span class="photo-meta-name" id="photo-meta-name">foto_opname.jpg</span>
+                  <span class="photo-meta-size" id="photo-meta-size">Siap diunggah</span>
+                </div>
+                <button type="button" class="btn-remove-photo" id="btn-hapus-foto" aria-label="Hapus Foto">&times;</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="sticky-footer">
+          <button type="submit" form="input-qty-form" class="btn-primary-gradient btn-block" id="btn-simpan-data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="8.5 12.5 11 15 16 9.5"/>
+            </svg>
+            <span id="btn-simpan-label">Simpan Data</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 6: DATA BERHASIL DISIMPAN!
+           ========================================================= -->
+      <section class="screen" id="screen-saved" data-screen="saved">
+        <div class="saved-container">
+          <div class="success-badge-animated">
+            <span class="ray ray-1"></span>
+            <span class="ray ray-2"></span>
+            <span class="ray ray-3"></span>
+            <span class="ray ray-4"></span>
+            <span class="ray ray-5"></span>
+            <span class="ray ray-6"></span>
+            <div class="success-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          </div>
+
+          <h2 class="saved-title">Data Berhasil Disimpan!</h2>
+          <p class="saved-subtitle" id="saved-subtitle">Stock Opname telah tercatat.</p>
+
+          <div class="saved-detail-card">
+            <div class="saved-detail-row">
+              <span class="detail-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <line x1="8" y1="9" x2="16" y2="9"/>
+                </svg>
+                No Urut
+              </span>
+              <span class="detail-colon">:</span>
+              <strong class="detail-val" id="saved-no">1</strong>
+            </div>
+
+            <div class="saved-detail-row">
+              <span class="detail-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                </svg>
+                Nama Barang
+              </span>
+              <span class="detail-colon">:</span>
+              <strong class="detail-val" id="saved-nama">-</strong>
+            </div>
+
+            <div class="saved-detail-row">
+              <span class="detail-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="7" height="7" rx="1"/>
+                  <rect x="13" y="4" width="7" height="7" rx="1"/>
+                  <rect x="4" y="13" width="7" height="7" rx="1"/>
+                  <rect x="13" y="13" width="7" height="7" rx="1"/>
+                </svg>
+                Jumlah
+              </span>
+              <span class="detail-colon">:</span>
+              <strong class="detail-val" id="saved-qty">-</strong>
+            </div>
+
+            <div class="saved-detail-row">
+              <span class="detail-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9"/>
+                  <polyline points="12 7 12 12 15 14"/>
+                </svg>
+                Waktu
+              </span>
+              <span class="detail-colon">:</span>
+              <strong class="detail-val" id="saved-waktu">-</strong>
+            </div>
+
+            <div class="saved-detail-row hidden" id="saved-foto-row">
+              <span class="detail-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                Foto Drive
+              </span>
+              <span class="detail-colon">:</span>
+              <strong class="detail-val" id="saved-foto-link">-</strong>
+            </div>
+          </div>
+
+          <div class="saved-actions">
+            <button type="button" class="btn-primary-navy btn-block" data-nav="home">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z"/>
+              </svg>
+              <span>Kembali ke Menu</span>
+            </button>
+
+            <div class="saved-secondary-row">
+              <button type="button" class="btn-outline-blue" data-nav="cari-barang">Input Barang Lain</button>
+              <button type="button" class="btn-soft-success" data-nav="selesai">Selesai Opname</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 7: HASIL STOCK OPNAME
+           ========================================================= -->
+      <section class="screen" id="screen-hasil" data-screen="hasil">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="home" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Hasil Stock Opname</h2>
+          <button type="button" class="app-bar-btn" id="btn-refresh-results" aria-label="Muat Ulang Hasil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-body has-sticky-footer">
+          <!-- Dual KPI Summary Card -->
+          <div class="kpi-summary-card">
+            <div class="kpi-col">
+              <div class="kpi-icon-wrap" id="kpi-warehouse-icon"></div>
+              <span class="kpi-label">Total Item</span>
+              <strong class="kpi-value" id="hasil-total-item">0 Barang</strong>
+            </div>
+            <div class="kpi-divider"></div>
+            <div class="kpi-col">
+              <div class="kpi-icon-wrap" id="kpi-box-icon"></div>
+              <span class="kpi-label">Total Qty</span>
+              <strong class="kpi-value" id="hasil-total-qty">0 Unit</strong>
+            </div>
+          </div>
+
+          <!-- Search Data -->
+          <div class="search-bar-card compact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="search-hasil-input" placeholder="Cari Data..." autocomplete="off" />
+          </div>
+
+          <!-- Print-only Header -->
+          <div class="print-only-header">
+            <h2>LAPORAN HASIL STOCK OPNAME GUDANG</h2>
+            <p id="print-timestamp"></p>
+          </div>
+
+          <!-- Results Table -->
+          <div class="results-table-card">
+            <table class="results-table" id="results-table">
+              <thead>
+                <tr>
+                  <th class="col-no">No</th>
+                  <th class="col-tgl">Tanggal Input</th>
+                  <th class="col-nama">Nama Barang</th>
+                  <th class="col-qty">Qty</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sticky-footer dual-actions">
+          <button type="button" class="btn-outline-slate" id="btn-download-excel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Download</span>
+          </button>
+
+          <button type="button" class="btn-primary-gradient" id="btn-cetak-hasil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Cetak</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 8: STOCK OPNAME SELESAI!
+           ========================================================= -->
+      <section class="screen" id="screen-selesai" data-screen="selesai">
+        <div class="selesai-content">
+          <div class="selesai-illustration" id="selesai-illustration"></div>
+          <h2 class="selesai-title">Stock Opname<br/>Selesai!</h2>
+          <p class="selesai-subtitle">Terima kasih telah melakukan<br/>Stock Opname dengan baik.</p>
+
+          <button type="button" class="btn-primary-navy btn-selesai-home" data-nav="home">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z"/>
+            </svg>
+            <span>Kembali ke Menu</span>
+          </button>
+        </div>
+        <div class="bottom-wave-selesai" aria-hidden="true">
+          <svg viewBox="0 0 430 90" preserveAspectRatio="none">
+            <path d="M0,45 C130,85 290,5 430,45 L430,90 L0,90 Z" fill="#1D6FE2" opacity="0.16"/>
+            <path d="M0,62 C150,25 300,85 430,48 L430,90 L0,90 Z" fill="#093877"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 9: LAPORAN & GALERI DOKUMENTASI
+           ========================================================= -->
+      <section class="screen" id="screen-laporan" data-screen="laporan">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="home" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Laporan Opname</h2>
+          <button type="button" class="app-bar-btn" id="btn-laporan-refresh" aria-label="Segarkan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-body">
+          <div class="info-card-blue">
+            <h3>Ringkasan Stok Opname</h3>
+            <div class="laporan-stats-grid">
+              <div class="laporan-stat">
+                <span>Total Input</span>
+                <strong id="lap-total-entry">0</strong>
+              </div>
+              <div class="laporan-stat">
+                <span>Total Qty</span>
+                <strong id="lap-total-qty">0</strong>
+              </div>
+              <div class="laporan-stat">
+                <span>Foto Drive</span>
+                <strong id="lap-total-foto">0</strong>
+              </div>
+            </div>
+            <button type="button" class="btn-primary-gradient btn-block" id="btn-laporan-export">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Export Excel (No, Nama Barang, Qty)</span>
+            </button>
+          </div>
+
+          <div class="white-card">
+            <h4 class="card-section-title">Tautan Google Workspace</h4>
+            <div class="workspace-links">
+              <a id="link-open-sheet" href="https://docs.google.com/spreadsheets/d/1pUUqbX6HMqMo6AgFxlAAwiA4thmx_RKtJsRwChXxqeM/edit" target="_blank" rel="noopener" class="workspace-link-item">
+                <span class="ws-badge green">Sheet</span>
+                <div>
+                  <strong>Buka Google Spreadsheet</strong>
+                  <small>Daftar_Barang &amp; Hasil_Stok_Opname</small>
+                </div>
+                <span>&rsaquo;</span>
+              </a>
+              <a id="link-open-drive" href="https://drive.google.com/drive/folders/1TzsPSQjTZ4dDnYpoBLKaZl3m3xs1f0mh" target="_blank" rel="noopener" class="workspace-link-item">
+                <span class="ws-badge blue">Drive</span>
+                <div>
+                  <strong>Folder Dokumentasi Stok Opname</strong>
+                  <small>Lampiran foto hasil stok opname</small>
+                </div>
+                <span>&rsaquo;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="white-card">
+            <h4 class="card-section-title">Rekap Per Barang</h4>
+            <div id="laporan-rekap-list" class="rekap-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 10: PENGATURAN
+           ========================================================= -->
+      <section class="screen" id="screen-pengaturan" data-screen="pengaturan">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="home" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Pengaturan</h2>
+          <div class="app-bar-spacer"></div>
+        </header>
+
+        <div class="screen-body">
+          <!-- Koneksi GAS -->
+          <div class="white-card">
+            <h4 class="card-section-title">Koneksi Google Apps Script (Code.gs)</h4>
+            <p class="card-helper">Tempelkan URL Web App dari deployment <code>Code.gs</code> agar aplikasi terhubung ke Spreadsheet &amp; Google Drive.</p>
+
+            <label class="field-label-sm" for="setting-gas-url">URL Web App Google Apps Script</label>
+            <input type="url" id="setting-gas-url" class="std-input" placeholder="https://script.google.com/macros/s/.../exec" />
+
+            <div class="btn-row-2">
+              <button type="button" class="btn-primary-navy" id="btn-save-gas-url">Simpan URL</button>
+              <button type="button" class="btn-outline-blue" id="btn-test-gas">Uji &amp; Buat Sheet</button>
+            </div>
+
+            <div class="connection-status-box hidden" id="gas-status-box"></div>
+
+            <div class="divider-line"></div>
+
+            <button type="button" class="btn-soft-blue btn-block" id="btn-seed-sample">
+              Isi Contoh Data ke Daftar_Barang (Jika Kosong)
+            </button>
+          </div>
+
+          <!-- Tambah Barang Baru ke Daftar_Barang -->
+          <form class="white-card" id="form-add-item">
+            <h4 class="card-section-title">Tambah Barang ke Daftar_Barang</h4>
+            <label class="field-label-sm" for="add-nama-barang">Nama Barang</label>
+            <input type="text" id="add-nama-barang" class="std-input" placeholder="Contoh: Lakban Bening 48mm" required />
+
+            <label class="field-label-sm" for="add-satuan-barang">Satuan</label>
+            <input type="text" id="add-satuan-barang" class="std-input" placeholder="Contoh: Pcs / Box / Rim / Roll" required />
+
+            <label class="field-label-sm" for="add-link-gambar">Link Gambar (Opsional)</label>
+            <input type="url" id="add-link-gambar" class="std-input" placeholder="https://drive.google.com/..." />
+
+            <button type="submit" class="btn-primary-gradient btn-block" id="btn-submit-new-item">
+              Tambahkan ke Sheet Daftar_Barang
+            </button>
+          </form>
+
+          <!-- Profil Operator -->
+          <form class="white-card" id="form-operator-profile">
+            <h4 class="card-section-title">Profil &amp; Akun Operator</h4>
+            <label class="field-label-sm" for="setting-operator-name">Nama Operator</label>
+            <input type="text" id="setting-operator-name" class="std-input" placeholder="Operator" />
+
+            <label class="field-label-sm" for="setting-login-user">Username Login</label>
+            <input type="text" id="setting-login-user" class="std-input" placeholder="operator" />
+
+            <label class="field-label-sm" for="setting-login-pass">Password Login Baru</label>
+            <input type="password" id="setting-login-pass" class="std-input" placeholder="Kosongkan jika tidak diubah" />
+
+            <button type="submit" class="btn-primary-navy btn-block">Simpan Profil</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 11: TENTANG APLIKASI
+           ========================================================= -->
+      <section class="screen" id="screen-tentang" data-screen="tentang">
+        <header class="app-bar">
+          <button type="button" class="app-bar-btn" data-nav="home" aria-label="Kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2 class="app-bar-title">Tentang Aplikasi</h2>
+          <div class="app-bar-spacer"></div>
+        </header>
+
+        <div class="screen-body">
+          <div class="white-card center-card">
+            <div class="brand-logo-wrap brand-logo-md" id="tentang-logo"></div>
+            <h3 class="about-title">Stock Opname Gudang</h3>
+            <p class="about-ver">Versi 1.0 &bull; GitHub Pages + Google Apps Script</p>
+          </div>
+
+          <div class="white-card">
+            <h4 class="card-section-title">Alur Kerja Aplikasi</h4>
+            <ol class="about-steps">
+              <li>Klik <strong>Mulai Stock Opname</strong> di halaman utama.</li>
+              <li>Pilih barang dari daftar yang diambil langsung dari sheet <code>Daftar_Barang</code>.</li>
+              <li>Masukkan jumlah fisik (<strong>Qty</strong>), keterangan opsional, dan foto dokumentasi.</li>
+              <li>Data teks tersimpan ke sheet <code>Hasil_Stok_Opname</code> (<code>Tanggal Input</code>, <code>No</code>, <code>Nama Barang</code>, <code>Qty</code>), sedangkan foto disimpan otomatis ke folder Google Drive <strong>Dokumentasi Stok Opname</strong>.</li>
+              <li>Ekspor hasil kapan saja menjadi file Excel (<code>No</code>, <code>Nama Barang</code>, <code>Qty</code>) melalui tombol <strong>Download</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="white-card">
+            <h4 class="card-section-title">ID Spreadsheet Terhubung</h4>
+            <code class="code-box">1pUUqbX6HMqMo6AgFxlAAwiA4thmx_RKtJsRwChXxqeM</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE-OUT DRAWER (MENU HAMBURGER)
+           ========================================================= -->
+      <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+      <aside class="nav-drawer" id="nav-drawer" aria-hidden="true">
+        <div class="drawer-header">
+          <div class="avatar-circle light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="drawer-user-name">Operator</h3>
+            <p>Stock Opname Gudang</p>
+          </div>
+        </div>
+        <nav class="drawer-links">
+          <button type="button" class="drawer-item" data-nav="home">Menu Utama</button>
+          <button type="button" class="drawer-item" data-nav="cari-barang">Mulai Stock Opname</button>
+          <button type="button" class="drawer-item" data-nav="hasil">Hasil Stock Opname</button>
+          <button type="button" class="drawer-item" data-nav="laporan">Laporan &amp; Export</button>
+          <button type="button" class="drawer-item" data-nav="pengaturan">Pengaturan</button>
+          <button type="button" class="drawer-item" data-nav="tentang">Tentang</button>
+          <div class="drawer-divider"></div>
+          <button type="button" class="drawer-item danger" id="btn-logout">Keluar (Logout)</button>
+        </nav>
+      </aside>
+
+      <!-- =========================================================
+           DETAIL MODAL (LIHAT DETAIL BARIS + FOTO DRIVE)
+           ========================================================= -->
+      <div class="modal-backdrop hidden" id="detail-modal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3>Detail Stock Opname</h3>
+            <button type="button" class="modal-close" id="btn-close-modal">&times;</button>
+          </div>
+          <div class="modal-body" id="modal-detail-body"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-danger hidden" id="btn-modal-delete">Hapus Baris</button>
+            <button type="button" class="btn-primary-navy" id="btn-modal-ok">Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div class="toast-container" id="toast-container"></div>
+
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

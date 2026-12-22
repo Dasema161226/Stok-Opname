@@ -1,0 +1,10 @@
+{
+  "name": "Stock Opname Gudang",
+  "short_name": "Stock Opname",
+  "description": "Aplikasi Stock Opname Gudang - Akurat, Cepat dan Efisien",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0A3D82",
+  "theme_color": "#0A3D82",
+  "orientation": "portrait"
+}
