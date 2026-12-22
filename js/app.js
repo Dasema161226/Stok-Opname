@@ -21,20 +21,16 @@
   const SVG = {
     brandLogo: `
       <svg viewBox="0 0 140 124" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Gudang Biru -->
         <path d="M10 46L65 12L120 46V56H110V104H20V56H10V46Z" fill="#0B5ED7"/>
         <path d="M65 12L10 46L17 53L65 23L113 53L120 46L65 12Z" fill="#083D8A"/>
         <rect x="30" y="52" width="70" height="52" rx="3" fill="#FFFFFF"/>
-        <!-- Rak / Atap Dalam -->
         <rect x="30" y="52" width="70" height="6" fill="#DBEAFE"/>
-        <!-- Kardus Dalam Gudang -->
         <rect x="46" y="56" width="24" height="20" rx="2" fill="#F5B731"/>
         <path d="M55 56H61V63L58 61.5L55 63V56Z" fill="#D97706"/>
         <rect x="35" y="77" width="26" height="23" rx="2" fill="#F29F38"/>
         <path d="M45 77H51V84L48 82.5L45 84V77Z" fill="#B45309"/>
         <rect x="63" y="77" width="26" height="23" rx="2" fill="#F5B731"/>
         <path d="M73 77H79V84L76 82.5L73 84V77Z" fill="#D97706"/>
-        <!-- Clipboard Checklist -->
         <rect x="82" y="49" width="44" height="56" rx="7" fill="#083D8A" stroke="#FFFFFF" stroke-width="3"/>
         <rect x="88" y="57" width="32" height="42" rx="4" fill="#FFFFFF"/>
         <rect x="96" y="45" width="16" height="8" rx="3" fill="#60A5FA"/>
@@ -57,16 +53,13 @@
     `,
     warehouseForkliftBg: `
       <svg viewBox="0 0 430 160" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
-        <!-- Rak Gudang -->
         <rect x="24" y="34" width="120" height="126" fill="#CBD5E1" opacity="0.4"/>
         <rect x="34" y="48" width="44" height="32" rx="3" fill="#E2A458" opacity="0.55"/>
         <rect x="86" y="48" width="44" height="32" rx="3" fill="#D99341" opacity="0.55"/>
         <rect x="34" y="92" width="44" height="32" rx="3" fill="#D99341" opacity="0.55"/>
         <rect x="86" y="92" width="44" height="32" rx="3" fill="#E2A458" opacity="0.55"/>
         <rect x="165" y="48" width="110" height="112" fill="#CBD5E1" opacity="0.3"/>
-        <!-- Lantai -->
         <rect x="0" y="138" width="430" height="22" fill="#CBD5E1" opacity="0.5"/>
-        <!-- Forklift Kuning -->
         <rect x="292" y="92" width="54" height="38" rx="7" fill="#F59E0B"/>
         <path d="M306 92L314 58H336L342 92" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
         <rect x="278" y="46" width="6" height="86" rx="2" fill="#334155"/>
@@ -86,30 +79,24 @@
     `,
     selesaiIllustration: `
       <svg viewBox="0 0 180 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Confetti -->
         <rect x="26" y="42" width="9" height="5" rx="2" transform="rotate(-25 26 42)" fill="#F59E0B"/>
         <rect x="142" y="34" width="10" height="5" rx="2" transform="rotate(30 142 34)" fill="#EF4444"/>
         <circle cx="38" cy="24" r="4" fill="#3B82F6"/>
         <circle cx="152" cy="72" r="4" fill="#22C55E"/>
         <rect x="18" y="96" width="8" height="5" rx="2" transform="rotate(20 18 96)" fill="#3B82F6"/>
         <circle cx="122" cy="18" r="3.5" fill="#F59E0B"/>
-        <!-- Clipboard -->
         <rect x="42" y="24" width="88" height="118" rx="12" fill="#2563EB"/>
         <rect x="50" y="34" width="72" height="98" rx="8" fill="#FFFFFF"/>
         <rect x="68" y="16" width="36" height="16" rx="6" fill="#60A5FA"/>
-        <!-- 3 Check Rows -->
         <rect x="58" y="50" width="14" height="14" rx="4" fill="#DCFCE7"/>
         <path d="M61 57L64 60L69 54" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="78" y="54" width="34" height="6" rx="3" fill="#CBD5E1"/>
-
         <rect x="58" y="74" width="14" height="14" rx="4" fill="#DCFCE7"/>
         <path d="M61 81L64 84L69 78" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="78" y="78" width="34" height="6" rx="3" fill="#CBD5E1"/>
-
         <rect x="58" y="98" width="14" height="14" rx="4" fill="#DCFCE7"/>
         <path d="M61 105L64 108L69 102" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <rect x="78" y="102" width="26" height="6" rx="3" fill="#CBD5E1"/>
-        <!-- Big Green Check Badge -->
         <circle cx="128" cy="112" r="24" fill="#22C55E" stroke="#FFFFFF" stroke-width="4"/>
         <path d="M118 112L125 119L139 105" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -142,9 +129,6 @@
       .replace(/"/g, '&quot;');
   }
 
-  /**
-   * Mengonversi link share Google Drive menjadi thumbnail langsung agar gambar tampil di aplikasi.
-   */
   function resolveImageUrl(url) {
     const raw = String(url || '').trim();
     if (!raw) return '';
@@ -168,73 +152,46 @@
   window.__BOX_SVG__ = SVG.cardboardBox;
 
   /* =========================================================
-     NAVIGATION
+     NAVIGATION & BOTTOM BAR
      ========================================================= */
+  const BOTTOM_NAV_SCREENS = ['home', 'hasil', 'pengaturan', 'tentang'];
+
+  function updateBottomNav(screenName) {
+    const nav = $('bottom-nav');
+    const shouldShow = BOTTOM_NAV_SCREENS.indexOf(screenName) > -1;
+    nav.classList.toggle('hidden', !shouldShow);
+
+    nav.querySelectorAll('.bottom-nav-item').forEach(function (btn) {
+      const tab = btn.dataset.tab;
+      const active =
+        tab === screenName ||
+        (screenName === 'tentang' && tab === 'home');
+      btn.classList.toggle('active', active);
+    });
+  }
+
   function navigateTo(screenName) {
-    closeDrawer();
     document.querySelectorAll('.screen').forEach(function (sec) {
       sec.classList.toggle('active', sec.dataset.screen === screenName);
     });
     state.currentScreen = screenName;
+    updateBottomNav(screenName);
 
-    if (screenName === 'home') {
-      updateHomeView();
-    } else if (screenName === 'cari-barang') {
+    if (screenName === 'cari-barang') {
       loadItemsFromServer();
     } else if (screenName === 'hasil') {
       loadResultsFromServer();
-    } else if (screenName === 'laporan') {
-      loadLaporanFromServer();
-    } else if (screenName === 'pengaturan') {
-      populateSettingsForm();
     }
   }
 
-  function openDrawer() {
-    $('drawer-backdrop').classList.remove('hidden');
-    $('nav-drawer').classList.add('open');
-  }
-
-  function closeDrawer() {
-    $('drawer-backdrop').classList.add('hidden');
-    $('nav-drawer').classList.remove('open');
-  }
-
-  /* =========================================================
-     AUTH & HOME
-     ========================================================= */
-  function updateHomeView() {
-    const creds = window.StockApi.getOperatorCreds();
-    $('home-greeting-name').textContent = 'Hallo, ' + (creds.name || 'Operator');
-    $('drawer-user-name').textContent = creds.name || 'Operator';
-    $('demo-banner').classList.toggle('hidden', !window.StockApi.isDemoMode());
-  }
-
-  function handleLoginSubmit(e) {
-    e.preventDefault();
-    const u = $('login-username').value.trim();
-    const p = $('login-password').value;
-    const creds = window.StockApi.getOperatorCreds();
-
-    if (!u || !p) {
-      showToast('Masukkan username dan password.', 'error');
-      return;
-    }
-
-    if (u.toLowerCase() === creds.username.toLowerCase() && p === creds.password) {
-      localStorage.setItem(window.StockApi.STORAGE_KEYS.AUTH_USER, creds.name || u);
-      showToast('Selamat datang, ' + (creds.name || u) + '!', 'success');
+  function handleMorphEnter() {
+    const btn = $('btn-masuk-app');
+    if (btn.classList.contains('morphing')) return;
+    btn.classList.add('morphing');
+    setTimeout(function () {
       navigateTo('home');
-    } else {
-      showToast('Username atau password salah.', 'error');
-    }
-  }
-
-  function handleLogout() {
-    localStorage.removeItem(window.StockApi.STORAGE_KEYS.AUTH_USER);
-    $('login-password').value = '';
-    closeDrawer();
-    navigateTo('login');
+      btn.classList.remove('morphing');
+    }, 360);
   }
 
   /* =========================================================
@@ -255,7 +212,6 @@
         <div class="empty-state-box">
           <strong>Gagal memuat Daftar_Barang</strong>
           <span>${escapeHtml(err.message)}</span>
-          <button type="button" class="btn-outline-blue" onclick="document.querySelector('[data-nav=pengaturan]').click()">Cek Pengaturan</button>
         </div>
       `;
     }
@@ -283,7 +239,7 @@
       listEl.innerHTML = `
         <div class="empty-state-box">
           <strong>Belum ada barang ditemukan</strong>
-          <span>Pastikan sheet <code>Daftar_Barang</code> sudah terisi atau tambahkan barang di menu Pengaturan.</span>
+          <span>Tambahkan barang baru melalui menu Pengaturan di bawah.</span>
         </div>
       `;
       $('btn-pilih-barang').disabled = !state.selectedItem;
@@ -315,7 +271,6 @@
         });
         if (!found) return;
 
-        // Jika klik ulang item yang sudah terpilih, langsung lanjut ke Input Qty
         if (state.selectedItem && state.selectedItem.rowIndex === found.rowIndex && state.selectedItem.namaBarang === found.namaBarang) {
           goToInputQty();
           return;
@@ -331,7 +286,7 @@
   }
 
   /* =========================================================
-     STEP 2: INPUT QTY & FOTO DOKUMENTASI
+     STEP 2: INPUT QTY (ANGKA ONLY) & KETERANGAN AUTO-GROW
      ========================================================= */
   function goToInputQty() {
     if (!state.selectedItem) {
@@ -346,11 +301,28 @@
     $('selected-item-satuan').textContent = 'Satuan : ' + (item.satuan || 'Pcs');
     $('label-jumlah-barang').textContent = 'Jumlah Barang (' + (item.satuan || 'Pcs') + ')';
 
-    $('input-qty-value').value = '1';
-    $('input-keterangan').value = '';
+    $('input-qty-value').value = '';
+    const ketEl = $('input-keterangan');
+    ketEl.value = '';
+    autoResizeTextarea(ketEl);
     clearPendingPhoto();
 
     navigateTo('input-qty');
+    setTimeout(function () {
+      $('input-qty-value').focus();
+    }, 180);
+  }
+
+  function autoResizeTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.max(44, el.scrollHeight) + 'px';
+  }
+
+  function sanitizeDigitsOnly(inputEl) {
+    const cleaned = String(inputEl.value || '').replace(/[^0-9]/g, '');
+    if (inputEl.value !== cleaned) {
+      inputEl.value = cleaned;
+    }
   }
 
   function clearPendingPhoto() {
@@ -370,7 +342,7 @@
       state.pendingPhoto = compressed;
       $('photo-preview-img').src = compressed.dataUrl;
       $('photo-meta-name').textContent = compressed.name;
-      $('photo-meta-size').textContent = compressed.sizeKb + ' KB • Siap unggah ke Drive';
+      $('photo-meta-size').textContent = compressed.sizeKb + ' KB • Siap unggah';
       $('photo-empty-state').classList.add('hidden');
       $('photo-preview-state').classList.remove('hidden');
     } catch (err) {
@@ -382,13 +354,14 @@
     e.preventDefault();
     if (state.isSaving || !state.selectedItem) return;
 
-    const qtyVal = Number($('input-qty-value').value);
-    if (isNaN(qtyVal) || qtyVal < 0 || $('input-qty-value').value.trim() === '') {
-      showToast('Masukkan jumlah Qty yang valid.', 'error');
+    const rawQty = $('input-qty-value').value.trim();
+    if (!rawQty || !/^[0-9]+$/.test(rawQty)) {
+      showToast('Masukkan jumlah Qty berupa angka.', 'error');
       $('input-qty-value').focus();
       return;
     }
 
+    const qtyVal = Number(rawQty);
     const keterangan = $('input-keterangan').value.trim();
     const btn = $('btn-simpan-data');
     const lbl = $('btn-simpan-label');
@@ -414,12 +387,9 @@
       $('saved-qty').textContent = (saved.qty !== undefined ? saved.qty : qtyVal) + ' ' + (state.selectedItem.satuan || '');
       $('saved-waktu').textContent = saved.tanggalInput || '-';
 
-      if (saved.linkFoto && saved.linkFoto !== '#demo-photo') {
+      if (saved.linkFoto) {
         $('saved-foto-row').classList.remove('hidden');
         $('saved-foto-link').innerHTML = `<a href="${escapeHtml(saved.linkFoto)}" target="_blank" rel="noopener">Lihat Foto di Drive</a>`;
-      } else if (state.pendingPhoto) {
-        $('saved-foto-row').classList.remove('hidden');
-        $('saved-foto-link').textContent = 'Tersimpan lokal (Mode Pratinjau)';
       } else {
         $('saved-foto-row').classList.add('hidden');
       }
@@ -427,7 +397,6 @@
       clearPendingPhoto();
       state.selectedItem = null;
       navigateTo('saved');
-      showToast('Data berhasil disimpan!', 'success');
     } catch (err) {
       showToast('Gagal menyimpan: ' + err.message, 'error');
     } finally {
@@ -438,7 +407,7 @@
   }
 
   /* =========================================================
-     SCREEN 7: HASIL STOCK OPNAME & EKSPOR EXCEL
+     SCREEN 7: REPORT / HASIL STOCK OPNAME & EKSPOR EXCEL
      ========================================================= */
   async function loadResultsFromServer() {
     const tbody = $('results-tbody');
@@ -478,7 +447,7 @@
     }
 
     tbody.innerHTML = state.filteredResults.map(function (row, idx) {
-      const hasPhoto = Boolean(row.linkFoto || row.demoPhotoDataUrl);
+      const hasPhoto = Boolean(row.linkFoto);
       const shortDate = String(row.tanggalInput || '').split(' ')[0] || '-';
       return `
         <tr data-idx="${idx}">
@@ -507,9 +476,7 @@
   function openResultDetailModal(row) {
     state.modalRowIndex = row.rowIndex;
     let photoHtml = '<span style="color:#64748B;">Tidak ada lampiran foto</span>';
-    if (row.demoPhotoDataUrl) {
-      photoHtml = `<img src="${row.demoPhotoDataUrl}" alt="Foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:6px;" />`;
-    } else if (row.linkFoto) {
+    if (row.linkFoto) {
       photoHtml = `<a href="${escapeHtml(row.linkFoto)}" target="_blank" rel="noopener" style="color:#1D6FE2;font-weight:700;">Buka Foto di Google Drive &rsaquo;</a>`;
     }
 
@@ -531,9 +498,6 @@
     state.modalRowIndex = null;
   }
 
-  /**
-   * Ekspor Excel (.xlsx) dengan kolom tepat: No, Nama Barang, Qty
-   */
   function exportResultsToExcel() {
     const source = state.filteredResults.length > 0 ? state.filteredResults : state.results;
     if (!source || source.length === 0) {
@@ -555,11 +519,7 @@
     });
 
     const worksheet = XLSX.utils.json_to_sheet(rows, { header: ['No', 'Nama Barang', 'Qty'] });
-    worksheet['!cols'] = [
-      { wch: 8 },
-      { wch: 36 },
-      { wch: 12 }
-    ];
+    worksheet['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 12 }];
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil_Stock_Opname');
@@ -571,88 +531,13 @@
   }
 
   /* =========================================================
-     LAPORAN & PENGATURAN
-     ========================================================= */
-  async function loadLaporanFromServer() {
-    try {
-      const res = await window.StockApi.fetchResults();
-      state.results = res.items || [];
-      state.resultsSummary = res.summary || { totalItem: 0, totalQty: 0 };
-
-      const fotoCount = state.results.filter(function (r) {
-        return Boolean(r.linkFoto || r.demoPhotoDataUrl);
-      }).length;
-
-      $('lap-total-entry').textContent = state.resultsSummary.totalItem;
-      $('lap-total-qty').textContent = Number(state.resultsSummary.totalQty || 0).toLocaleString('id-ID');
-      $('lap-total-foto').textContent = fotoCount;
-
-      // Rekap per Nama Barang
-      const grouped = {};
-      state.results.forEach(function (r) {
-        const key = r.namaBarang || 'Lainnya';
-        grouped[key] = (grouped[key] || 0) + Number(r.qty || 0);
-      });
-
-      const entries = Object.keys(grouped);
-      const rekapEl = $('laporan-rekap-list');
-      if (entries.length === 0) {
-        rekapEl.innerHTML = '<p style="font-size:12.5px;color:#64748B;">Belum ada data stok opname.</p>';
-      } else {
-        rekapEl.innerHTML = entries.map(function (name) {
-          return `
-            <div class="rekap-row">
-              <span>${escapeHtml(name)}</span>
-              <strong>${Number(grouped[name]).toLocaleString('id-ID')}</strong>
-            </div>
-          `;
-        }).join('');
-      }
-    } catch (err) {
-      showToast('Gagal memuat laporan: ' + err.message, 'error');
-    }
-  }
-
-  function populateSettingsForm() {
-    $('setting-gas-url').value = window.StockApi.getGasUrl();
-    const creds = window.StockApi.getOperatorCreds();
-    $('setting-operator-name').value = creds.name || 'Operator';
-    $('setting-login-user').value = creds.username || 'operator';
-    $('setting-login-pass').value = '';
-  }
-
-  async function testGasConnection() {
-    const statusBox = $('gas-status-box');
-    statusBox.classList.remove('hidden', 'ok', 'err');
-    statusBox.textContent = 'Menghubungi Google Apps Script...';
-
-    try {
-      const res = await window.StockApi.pingAndInit();
-      statusBox.classList.add('ok');
-      if (res.demo) {
-        statusBox.innerHTML = '<strong>Mode Pratinjau Aktif</strong><br/>Tempel URL Web App Code.gs dan klik Simpan URL untuk terhubung ke Google Sheets &amp; Drive.';
-      } else {
-        statusBox.innerHTML = `
-          <strong>Terhubung ke Google Spreadsheet &amp; Drive!</strong><br/>
-          Sheet Barang: <code>${escapeHtml(res.info.daftarBarangSheet)}</code> (${res.itemCount} barang)<br/>
-          Sheet Hasil: <code>${escapeHtml(res.info.hasilSheet)}</code> (${res.resultCount} baris)<br/>
-          Folder Drive: <strong>${escapeHtml(res.info.driveFolderName)}</strong>
-        `;
-      }
-    } catch (err) {
-      statusBox.classList.add('err');
-      statusBox.textContent = 'Gagal terhubung: ' + err.message;
-    }
-  }
-
-  /* =========================================================
      INIT & EVENT LISTENERS
      ========================================================= */
   function injectIllustrations() {
     $('splash-logo').innerHTML = SVG.brandLogo;
-    $('login-logo').innerHTML = SVG.brandLogo;
+    $('welcome-logo').innerHTML = SVG.brandLogo;
     $('tentang-logo').innerHTML = SVG.brandLogo;
-    $('login-forklift-bg').innerHTML = SVG.warehouseForkliftBg;
+    $('welcome-forklift-bg').innerHTML = SVG.warehouseForkliftBg;
     $('home-forklift-bg').innerHTML = SVG.warehouseForkliftBg;
     $('kpi-warehouse-icon').innerHTML = SVG.kpiWarehouse;
     $('kpi-box-icon').innerHTML = SVG.cardboardBox;
@@ -660,30 +545,30 @@
   }
 
   function bindEvents() {
-    // Delegated navigation buttons
     document.querySelectorAll('[data-nav]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         navigateTo(btn.dataset.nav);
       });
     });
 
+    // Bottom Navigation Bar
+    $('bottom-nav').querySelectorAll('[data-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const tab = btn.dataset.tab;
+        if (tab === 'cari-barang') {
+          state.selectedItem = null;
+        }
+        navigateTo(tab);
+      });
+    });
+
     // Splash tap to skip
     $('screen-splash').addEventListener('click', function () {
-      const loggedIn = Boolean(localStorage.getItem(window.StockApi.STORAGE_KEYS.AUTH_USER));
-      navigateTo(loggedIn ? 'home' : 'login');
+      navigateTo('welcome');
     });
 
-    // Login
-    $('login-form').addEventListener('submit', handleLoginSubmit);
-    $('toggle-password').addEventListener('click', function () {
-      const input = $('login-password');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    });
-
-    // Drawer
-    $('btn-open-drawer').addEventListener('click', openDrawer);
-    $('drawer-backdrop').addEventListener('click', closeDrawer);
-    $('btn-logout').addEventListener('click', handleLogout);
+    // Tombol Masuk dengan Motion Morphing
+    $('btn-masuk-app').addEventListener('click', handleMorphEnter);
 
     // Home actions
     $('btn-mulai-opname').addEventListener('click', function () {
@@ -691,8 +576,8 @@
       navigateTo('cari-barang');
     });
     $('btn-home-refresh').addEventListener('click', function () {
-      updateHomeView();
-      showToast('Beranda diperbarui.', 'success');
+      state.items = [];
+      showToast('Data siap disegarkan.', 'success');
     });
 
     // Step 1: Cari Barang
@@ -706,15 +591,31 @@
     });
     $('btn-pilih-barang').addEventListener('click', goToInputQty);
 
-    // Step 2: Input Qty & Foto
-    $('btn-qty-up').addEventListener('click', function () {
-      const inp = $('input-qty-value');
-      inp.value = Math.max(0, Number(inp.value || 0) + 1);
+    // Step 2: Input Qty (Angka saja, tanpa huruf)
+    const qtyInput = $('input-qty-value');
+    qtyInput.addEventListener('keydown', function (e) {
+      const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End', 'Enter'];
+      if (allowedKeys.indexOf(e.key) > -1 || e.ctrlKey || e.metaKey) return;
+      if (!/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+      }
     });
-    $('btn-qty-down').addEventListener('click', function () {
-      const inp = $('input-qty-value');
-      inp.value = Math.max(0, Number(inp.value || 0) - 1);
+    qtyInput.addEventListener('input', function () {
+      sanitizeDigitsOnly(qtyInput);
     });
+    qtyInput.addEventListener('paste', function () {
+      setTimeout(function () {
+        sanitizeDigitsOnly(qtyInput);
+      }, 0);
+    });
+
+    // Keterangan auto-grow tanpa scrollbar
+    const ketInput = $('input-keterangan');
+    ketInput.addEventListener('input', function () {
+      autoResizeTextarea(ketInput);
+    });
+
+    // Foto Dokumentasi
     $('btn-ambil-kamera').addEventListener('click', function () {
       $('input-foto-opname').click();
     });
@@ -734,7 +635,7 @@
     $('btn-hapus-foto').addEventListener('click', clearPendingPhoto);
     $('input-qty-form').addEventListener('submit', handleSaveOpname);
 
-    // Screen 7: Hasil Stock Opname
+    // Screen 7: Report / Hasil Stock Opname
     $('search-hasil-input').addEventListener('input', applyResultsSearch);
     $('btn-refresh-results').addEventListener('click', loadResultsFromServer);
     $('btn-download-excel').addEventListener('click', exportResultsToExcel);
@@ -762,28 +663,7 @@
       }
     });
 
-    // Laporan
-    $('btn-laporan-refresh').addEventListener('click', loadLaporanFromServer);
-    $('btn-laporan-export').addEventListener('click', exportResultsToExcel);
-
-    // Pengaturan
-    $('btn-save-gas-url').addEventListener('click', function () {
-      window.StockApi.setGasUrl($('setting-gas-url').value);
-      showToast('URL Google Apps Script disimpan.', 'success');
-      testGasConnection();
-    });
-    $('btn-test-gas').addEventListener('click', function () {
-      window.StockApi.setGasUrl($('setting-gas-url').value);
-      testGasConnection();
-    });
-    $('btn-seed-sample').addEventListener('click', async function () {
-      try {
-        const res = await window.StockApi.seedSampleItems();
-        showToast(res.message || 'Contoh data ditambahkan.', 'success');
-      } catch (err) {
-        showToast('Gagal mengisi contoh data: ' + err.message, 'error');
-      }
-    });
+    // Pengaturan: Tambah Barang saja
     $('form-add-item').addEventListener('submit', async function (e) {
       e.preventDefault();
       const namaBarang = $('add-nama-barang').value.trim();
@@ -793,32 +673,24 @@
         showToast('Nama Barang wajib diisi.', 'error');
         return;
       }
+
+      const btn = $('btn-submit-new-item');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
       try {
         await window.StockApi.addItem({ namaBarang, satuan, linkGambar });
         $('add-nama-barang').value = '';
         $('add-satuan-barang').value = '';
         $('add-link-gambar').value = '';
         state.items = [];
-        showToast('Barang ditambahkan ke Daftar_Barang.', 'success');
+        showToast('Barang berhasil ditambahkan!', 'success');
       } catch (err) {
         showToast('Gagal menambah barang: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Barang';
       }
-    });
-    $('form-operator-profile').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const current = window.StockApi.getOperatorCreds();
-      const name = $('setting-operator-name').value.trim() || current.name;
-      const username = $('setting-login-user').value.trim() || current.username;
-      const newPass = $('setting-login-pass').value;
-      window.StockApi.setOperatorCreds({
-        name: name,
-        username: username,
-        password: newPass ? newPass : current.password
-      });
-      localStorage.setItem(window.StockApi.STORAGE_KEYS.AUTH_USER, name);
-      $('setting-login-pass').value = '';
-      updateHomeView();
-      showToast('Profil operator disimpan.', 'success');
     });
   }
 
@@ -826,13 +698,11 @@
     injectIllustrations();
     bindEvents();
 
-    // Auto-transisi dari Splash Screen ke Login/Home setelah 1.6 detik
     setTimeout(function () {
       if (state.currentScreen === 'splash') {
-        const loggedIn = Boolean(localStorage.getItem(window.StockApi.STORAGE_KEYS.AUTH_USER));
-        navigateTo(loggedIn ? 'home' : 'login');
+        navigateTo('welcome');
       }
-    }, 1600);
+    }, 1500);
   }
 
   document.addEventListener('DOMContentLoaded', initApp);
