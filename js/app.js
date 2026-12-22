@@ -614,6 +614,19 @@
     return { workbook: workbook, resumeCount: rows.length };
   }
 
+  function saveWorkbookFile(workbook, filename) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+      const base64 = XLSX.write(workbook, { bookType: 'xlsx', type: 'base64' });
+      window.AndroidBridge.saveBase64File(
+        base64,
+        filename,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+      return;
+    }
+    XLSX.writeFile(workbook, filename);
+  }
+
   function exportResultsToExcel() {
     const source = state.filteredResults.length > 0 ? state.filteredResults : state.results;
     if (!source || source.length === 0) {
@@ -629,7 +642,7 @@
     const built = buildExcelResumeWorkbook(source, false);
     const now = new Date();
     const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    XLSX.writeFile(built.workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
+    saveWorkbookFile(built.workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
     showToast('Resume Excel berhasil diunduh (' + built.resumeCount + ' barang).', 'success');
   }
 
@@ -656,7 +669,7 @@
         const built = buildExcelResumeWorkbook(items, true);
         const now = new Date();
         const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        XLSX.writeFile(built.workbook, 'Backup_Stock_Opname_' + dateStamp + '.xlsx');
+        saveWorkbookFile(built.workbook, 'Backup_Stock_Opname_' + dateStamp + '.xlsx');
       }
 
       await window.StockApi.resetResults();
@@ -773,6 +786,10 @@
     $('btn-download-excel').addEventListener('click', exportResultsToExcel);
     $('btn-cetak-hasil').addEventListener('click', function () {
       $('print-timestamp').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
+      if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
+        window.AndroidBridge.printPage();
+        return;
+      }
       window.print();
     });
 
@@ -845,7 +862,30 @@
         btn.textContent = 'Simpan Barang';
       }
     });
-    // Handler tombol Back HP / Browser
+    // Bridge tombol Back native Android (kembali ke Home dulu sebelum keluar)
+    window.__handleAndroidBack = function () {
+      if (!$('reset-confirm-modal').classList.contains('hidden')) {
+        closeResetConfirmModal();
+        return 'handled';
+      }
+      if (!$('detail-modal').classList.contains('hidden')) {
+        closeDetailModal();
+        return 'handled';
+      }
+      if (state.currentScreen === 'input-qty') {
+        navigateTo('cari-barang');
+        return 'handled';
+      }
+      if (state.currentScreen !== 'home' && state.currentScreen !== 'welcome') {
+        navigateTo('home');
+        return 'handled';
+      }
+      return 'exit';
+    };
+
+    window.__checkAppUpdateNow = checkForAppUpdate;
+
+    // Handler tombol Back Browser
     window.addEventListener('popstate', function (e) {
       if (!$('reset-confirm-modal').classList.contains('hidden')) {
         closeResetConfirmModal();
