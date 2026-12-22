@@ -153,6 +153,10 @@ function doPost(e) {
       return jsonResponse_(handleSaveOpname_(payload));
     }
 
+    if (action === 'uploadPhotoOnly') {
+      return jsonResponse_(handleUploadPhotoOnly_(payload));
+    }
+
     if (action === 'addItem') {
       return jsonResponse_(handleAddItem_(payload));
     }
@@ -181,6 +185,62 @@ function doPost(e) {
       // Abaikan jika lock belum diambil
     }
   }
+}
+
+/**
+ * Mengunggah lampiran foto langsung ke folder Google Drive "Dokumentasi Stok Opname"
+ * tanpa menulis ke Spreadsheet (digunakan saat database teks memakai Supabase).
+ */
+function handleUploadPhotoOnly_(payload) {
+  const namaBarang = String(payload.namaBarang || '').trim() || 'Barang';
+  const no = payload.no ? Number(payload.no) : 1;
+  const qty = payload.qty !== undefined ? Number(payload.qty) : '';
+  const satuan = String(payload.satuan || '').trim();
+  const keterangan = String(payload.keterangan || '').trim();
+  const photoBase64 = payload.photoBase64 || '';
+  const photoMimeType = payload.photoMimeType || 'image/jpeg';
+
+  if (!photoBase64) {
+    throw new Error('Data foto tidak ditemukan.');
+  }
+
+  const folder = getOrCreateDriveFolder_(CONFIG.DRIVE_FOLDER_NAME);
+  const now = new Date();
+  const tz = CONFIG.TIMEZONE;
+  const tanggalInput = Utilities.formatDate(now, tz, 'dd/MM/yyyy HH:mm:ss');
+  const cleanBase64 = photoBase64.indexOf(',') > -1 ? photoBase64.split(',')[1] : photoBase64;
+  const bytes = Utilities.base64Decode(cleanBase64);
+  const ext = photoMimeType.indexOf('png') > -1 ? 'png' : 'jpg';
+  const safeItemName = namaBarang.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').substring(0, 40) || 'Barang';
+  const fileStamp = Utilities.formatDate(now, tz, 'yyyyMMdd_HHmmss');
+  const paddedNo = String(no).padStart(3, '0');
+  const fileName = 'SO_' + paddedNo + '_' + safeItemName + '_' + fileStamp + '.' + ext;
+
+  const blob = Utilities.newBlob(bytes, photoMimeType, fileName);
+  const file = folder.createFile(blob);
+  file.setDescription(
+    'Stock Opname #' + no +
+    '\nTanggal: ' + tanggalInput +
+    '\nNama Barang: ' + namaBarang +
+    (qty !== '' ? '\nQty: ' + qty + (satuan ? ' ' + satuan : '') : '') +
+    (keterangan ? '\nKeterangan: ' + keterangan : '')
+  );
+
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {
+    // Tetap lanjutkan jika kebijakan domain membatasi sharing publik
+  }
+
+  return {
+    success: true,
+    message: 'Foto berhasil diunggah ke Google Drive.',
+    data: {
+      linkFoto: file.getUrl(),
+      fileId: file.getId(),
+      fileName: fileName
+    }
+  };
 }
 
 /**

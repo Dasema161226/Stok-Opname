@@ -1,35 +1,69 @@
 /**
- * API Client Google Apps Script
+ * API Client Hybrid:
+ * - Supabase REST API untuk seluruh data teks (Daftar Barang & Hasil Stok Opname)
+ * - Google Apps Script untuk unggah foto dokumentasi ke Google Drive ("Dokumentasi Stok Opname")
  */
 (function (global) {
+  function getSupabaseBase() {
+    return String(global.APP_CONFIG.SUPABASE_URL || '').replace(/\/+$/, '') + '/rest/v1';
+  }
+
+  function getSupabaseKey() {
+    return String(global.APP_CONFIG.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  }
+
   function getGasUrl() {
-    return (global.APP_CONFIG.GAS_WEB_APP_URL || '').trim();
+    return String(global.APP_CONFIG.GAS_WEB_APP_URL || '').trim();
   }
 
-  async function gasGet(action) {
-    const baseUrl = getGasUrl();
-    if (!baseUrl) {
-      throw new Error('URL Web App Google Apps Script belum diatur.');
-    }
-    const sep = baseUrl.indexOf('?') > -1 ? '&' : '?';
-    const url = baseUrl + sep + 'action=' + encodeURIComponent(action) + '&_ts=' + Date.now();
-    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+  function formatTimestampLocal(isoStr) {
+    if (!isoStr) return '-';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return String(isoStr);
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return (
+      p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds())
+    );
+  }
+
+  async function sbRequest(path, options) {
+    options = options || {};
+    const key = getSupabaseKey();
+    const headers = Object.assign({
+      'apikey': key,
+      'Content-Type': 'application/json'
+    }, options.headers || {});
+
+    const res = await fetch(getSupabaseBase() + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: 'no-store'
+    });
+
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' dari server');
+      let msg = 'HTTP ' + res.status;
+      try {
+        const errJson = await res.json();
+        msg = errJson.message || errJson.hint || msg;
+      } catch (e) {
+        // ignore
+      }
+      throw new Error(msg);
     }
-    const data = await res.json();
-    if (!data.success) {
-      throw new Error(data.error || 'Terjadi kesalahan pada server.');
-    }
-    return data;
+
+    if (res.status === 204) return null;
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
   }
 
-  async function gasPost(payload) {
+  async function uploadPhotoToDrive(payload) {
     const baseUrl = getGasUrl();
     if (!baseUrl) {
-      throw new Error('URL Web App Google Apps Script belum diatur.');
+      throw new Error('URL Google Apps Script belum diatur untuk upload foto.');
     }
-    // Gunakan text/plain agar browser tidak mengirim preflight OPTIONS (CORS GAS)
+
     const res = await fetch(baseUrl, {
       method: 'POST',
       redirect: 'follow',
@@ -37,165 +71,181 @@
       headers: {
         'Content-Type': 'text/plain;charset=utf-8'
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(Object.assign({ action: 'uploadPhotoOnly' }, payload))
     });
+
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' dari server');
+      throw new Error('HTTP ' + res.status + ' saat mengunggah foto ke Drive.');
     }
-    const data = await res.json();
-    if (!data.success) {
-      throw new Error(data.error || 'Gagal memproses data.');
+    const json = await res.json();
+    if (!json.success) {
+      if (String(json.error || '').indexOf('uploadPhotoOnly') > -1) {
+        const fallbackRes = await fetch(baseUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: 'saveOpname' }, payload))
+        });
+        const fallbackJson = await fallbackRes.json();
+        if (fallbackJson.success) {
+          return fallbackJson.data || {};
+        }
+      }
+      throw new Error(json.error || 'Gagal mengunggah foto ke Google Drive.');
     }
-    return data;
-  }
-
-  async function gasPostNoCorsFallback(payload) {
-    const baseUrl = getGasUrl();
-    await fetch(baseUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify(payload)
-    });
-  }
-
-  function isNetworkFetchError(err) {
-    const msg = String((err && err.message) || err || '').toLowerCase();
-    return err instanceof TypeError || msg.indexOf('failed to fetch') > -1 || msg.indexOf('networkerror') > -1 || msg.indexOf('load failed') > -1;
-  }
-
-  function sleep(ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms);
-    });
+    return json.data || {};
   }
 
   async function fetchItems() {
-    const res = await gasGet('getItems');
-    return res.data || [];
+    const rows = await sbRequest(
+      '/daftar_barang?select=id,nama_barang,satuan,link_gambar&order=nama_barang.asc&limit=5000'
+    );
+    return (rows || []).map(function (row) {
+      return {
+        rowIndex: row.id,
+        id: row.id,
+        namaBarang: row.nama_barang,
+        satuan: row.satuan || '',
+        linkGambar: row.link_gambar || ''
+      };
+    });
   }
 
   async function fetchResults() {
-    const res = await gasGet('getResults');
+    const rows = await sbRequest(
+      '/hasil_stok_opname?select=id,no,tanggal_input,nama_barang,qty,satuan,keterangan,link_foto&order=no.asc,id.asc&limit=5000'
+    );
+
+    let totalQty = 0;
+    const items = (rows || []).map(function (row) {
+      const qty = Number(row.qty || 0);
+      totalQty += isNaN(qty) ? 0 : qty;
+      return {
+        rowIndex: row.id,
+        id: row.id,
+        tanggalInput: formatTimestampLocal(row.tanggal_input),
+        no: row.no,
+        namaBarang: row.nama_barang,
+        qty: isNaN(qty) ? 0 : qty,
+        satuan: row.satuan || '',
+        keterangan: row.keterangan || '',
+        linkFoto: row.link_foto || ''
+      };
+    });
+
     return {
-      items: res.data || [],
-      summary: res.summary || { totalItem: 0, totalQty: 0 }
+      items: items,
+      summary: {
+        totalItem: items.length,
+        totalQty: totalQty
+      }
     };
   }
 
-  function findLatestMatchingResult(items, namaBarang, qty) {
-    const targetName = String(namaBarang || '').trim().toLowerCase();
-    const targetQty = Number(qty);
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      if (
-        String(it.namaBarang || '').trim().toLowerCase() === targetName &&
-        Number(it.qty) === targetQty
-      ) {
-        return it;
-      }
-    }
-    return null;
-  }
-
   async function saveOpname(payload) {
-    const fullPayload = Object.assign({ action: 'saveOpname' }, payload);
-    try {
-      return await gasPost(fullPayload);
-    } catch (err) {
-      if (!isNetworkFetchError(err)) {
-        throw err;
+    // 1. Simpan teks ke Supabase secara instan (~150ms)
+    const inserted = await sbRequest('/hasil_stok_opname', {
+      method: 'POST',
+      headers: {
+        'Prefer': 'return=representation'
+      },
+      body: {
+        nama_barang: String(payload.namaBarang || '').trim(),
+        qty: Number(payload.qty),
+        satuan: String(payload.satuan || '').trim(),
+        keterangan: String(payload.keterangan || '').trim(),
+        link_foto: ''
       }
+    });
 
-      // Pada Google Apps Script, POST sering sukses tersimpan di server lalu gagal baca redirect 302 (Failed to fetch).
-      // Verifikasi lewat GET sebelum menyimpulkan gagal atau mengulang kirim.
-      await sleep(500);
-      let latest = await fetchResults();
-      let matched = findLatestMatchingResult(latest.items, payload.namaBarang, payload.qty);
-      if (matched) {
-        return { success: true, data: matched };
+    const row = Array.isArray(inserted) ? inserted[0] : inserted;
+    let linkFoto = '';
+
+    // 2. Jika ada lampiran foto, unggah ke Google Drive folder "Dokumentasi Stok Opname"
+    if (payload.photoBase64) {
+      const driveRes = await uploadPhotoToDrive({
+        no: row.no,
+        namaBarang: row.nama_barang,
+        qty: row.qty,
+        satuan: row.satuan,
+        keterangan: row.keterangan,
+        photoBase64: payload.photoBase64,
+        photoMimeType: payload.photoMimeType
+      });
+
+      linkFoto = driveRes.linkFoto || '';
+      if (linkFoto) {
+        await sbRequest('/hasil_stok_opname?id=eq.' + encodeURIComponent(row.id), {
+          method: 'PATCH',
+          headers: {
+            'Prefer': 'return=minimal'
+          },
+          body: { link_foto: linkFoto }
+        });
       }
-
-      // Jika belum masuk sementara koneksi online, kirim fallback mode no-cors sekali lalu verifikasi ulang
-      await gasPostNoCorsFallback(fullPayload);
-      await sleep(1200);
-      latest = await fetchResults();
-      matched = findLatestMatchingResult(latest.items, payload.namaBarang, payload.qty);
-      if (matched) {
-        return { success: true, data: matched };
-      }
-
-      throw new Error('Tidak dapat memastikan data tersimpan. Periksa koneksi lalu cek Report.');
     }
+
+    return {
+      success: true,
+      data: {
+        rowIndex: row.id,
+        id: row.id,
+        tanggalInput: formatTimestampLocal(row.tanggal_input),
+        no: row.no,
+        namaBarang: row.nama_barang,
+        qty: Number(row.qty),
+        satuan: row.satuan || '',
+        keterangan: row.keterangan || '',
+        linkFoto: linkFoto
+      }
+    };
   }
 
   async function addItem(payload) {
-    const fullPayload = Object.assign({ action: 'addItem' }, payload);
-    try {
-      return await gasPost(fullPayload);
-    } catch (err) {
-      if (!isNetworkFetchError(err)) throw err;
-
-      await sleep(500);
-      let items = await fetchItems();
-      const target = String(payload.namaBarang || '').trim().toLowerCase();
-      if (items.some(function (it) { return String(it.namaBarang || '').trim().toLowerCase() === target; })) {
-        return { success: true };
+    const inserted = await sbRequest('/daftar_barang', {
+      method: 'POST',
+      headers: {
+        'Prefer': 'return=representation'
+      },
+      body: {
+        nama_barang: String(payload.namaBarang || '').trim(),
+        satuan: String(payload.satuan || '').trim(),
+        link_gambar: String(payload.linkGambar || '').trim()
       }
+    });
 
-      await gasPostNoCorsFallback(fullPayload);
-      await sleep(1000);
-      items = await fetchItems();
-      if (items.some(function (it) { return String(it.namaBarang || '').trim().toLowerCase() === target; })) {
-        return { success: true };
+    const row = Array.isArray(inserted) ? inserted[0] : inserted;
+    return {
+      success: true,
+      data: {
+        rowIndex: row.id,
+        id: row.id,
+        namaBarang: row.nama_barang,
+        satuan: row.satuan || '',
+        linkGambar: row.link_gambar || ''
       }
-      throw err;
-    }
+    };
   }
 
-  async function deleteResult(rowIndex) {
-    const fullPayload = { action: 'deleteResult', rowIndex: rowIndex };
-    try {
-      return await gasPost(fullPayload);
-    } catch (err) {
-      if (!isNetworkFetchError(err)) throw err;
-
-      await sleep(500);
-      let res = await fetchResults();
-      if (!res.items.some(function (it) { return Number(it.rowIndex) === Number(rowIndex); })) {
-        return { success: true };
+  async function deleteResult(rowId) {
+    await sbRequest('/hasil_stok_opname?id=eq.' + encodeURIComponent(rowId), {
+      method: 'DELETE',
+      headers: {
+        'Prefer': 'return=minimal'
       }
-
-      await gasPostNoCorsFallback(fullPayload);
-      await sleep(1000);
-      return { success: true };
-    }
+    });
+    return { success: true };
   }
 
   async function resetResults() {
-    const fullPayload = { action: 'resetResults' };
-    try {
-      return await gasPost(fullPayload);
-    } catch (err) {
-      if (!isNetworkFetchError(err)) throw err;
-
-      await sleep(500);
-      let res = await fetchResults();
-      if ((res.items || []).length === 0) {
-        return { success: true };
+    await sbRequest('/hasil_stok_opname?id=gt.0', {
+      method: 'DELETE',
+      headers: {
+        'Prefer': 'return=minimal'
       }
-
-      await gasPostNoCorsFallback(fullPayload);
-      await sleep(1200);
-      res = await fetchResults();
-      if ((res.items || []).length === 0) {
-        return { success: true };
-      }
-      throw err;
-    }
+    });
+    return { success: true };
   }
 
   /**
