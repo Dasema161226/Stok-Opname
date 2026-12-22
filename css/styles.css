@@ -778,6 +778,93 @@ html, body {
   backdrop-filter: blur(8px);
 }
 
+/* Tombol Simpan Data dengan Motion Morphing -> Ceklis */
+.submit-morph-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-save-morph {
+  width: 100%;
+  height: 50px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  transition:
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.2s ease;
+}
+
+.btn-save-morph .save-idle-content,
+.btn-save-morph .save-spinner-content,
+.btn-save-morph .save-check-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-save-morph .save-spinner-content,
+.btn-save-morph .save-check-content {
+  display: none;
+}
+
+.btn-save-morph.is-saving,
+.btn-save-morph.is-saved {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  opacity: 1 !important;
+}
+
+.btn-save-morph.is-saving .save-idle-content,
+.btn-save-morph.is-saved .save-idle-content {
+  display: none;
+}
+
+.btn-save-morph.is-saving .save-spinner-content {
+  display: inline-flex;
+}
+
+.save-morph-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: btnSpin 0.72s linear infinite;
+}
+
+.btn-save-morph.is-saved {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%) !important;
+  box-shadow: 0 10px 26px rgba(34, 197, 94, 0.42);
+  transform: scale(1.06);
+}
+
+.btn-save-morph.is-saved .save-check-content {
+  display: inline-flex;
+}
+
+.btn-save-morph.is-saved .save-check-content svg {
+  width: 30px;
+  height: 30px;
+}
+
+.save-check-stroke {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: drawSaveCheck 0.38s 0.06s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawSaveCheck {
+  to { stroke-dashoffset: 0; }
+}
+
 /* =========================================================
    BOTTOM NAVIGATION BAR
    ========================================================= */
@@ -1760,8 +1847,33 @@ html, body {
 }
 
 /* =========================================================
-   SCREEN 7: REPORT / HASIL STOCK OPNAME
+   SCREEN 7: REPORT / HASIL STOCK OPNAME (STICKY SEARCH & HEADER)
    ========================================================= */
+.report-fixed-top {
+  position: relative;
+  z-index: 12;
+  flex-shrink: 0;
+  background: var(--bg-page);
+  margin-top: -14px;
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px 10px;
+}
+
+.report-fixed-top .search-bar-card.compact {
+  margin-bottom: 0;
+}
+
+.report-table-scroll {
+  position: relative;
+  z-index: 12;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 18px 80px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-page);
+}
+
 .kpi-summary-card {
   background: #FFFFFF;
   border-radius: 20px;
@@ -1811,22 +1923,26 @@ html, body {
   border-radius: 20px;
   border: 1px solid #E5ECF5;
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .results-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12.5px;
 }
 
-.results-table thead {
+.results-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   background: #F4F7FB;
   border-bottom: 1px solid var(--border);
-}
-
-.results-table th {
-  padding: 10px 8px;
+  padding: 11px 8px;
   text-align: left;
   font-weight: 700;
   color: var(--text-700);
@@ -2187,38 +2303,87 @@ html, body {
 }
 
 /* =========================================================
-   PRINT STYLES (UNTUK TOMBOL CETAK)
+   PRINT STYLES (UNTUK TOMBOL CETAK - MULAI DARI ATAS HALAMAN)
    ========================================================= */
+@page {
+  margin: 14mm;
+}
+
 @media print {
-  body, .app-viewport, .app-shell, .screen {
-    height: auto !important;
+  html, body, .app-viewport, .app-shell {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
     max-width: 100% !important;
-    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #FFFFFF !important;
     box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+  .screen {
+    display: none !important;
     position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
   }
-  .screen:not(.active) {
+  .screen.active {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+  .app-bar, .sticky-footer, .bottom-nav, .report-actions-row, .search-bar-card, .toast-container, .modal-backdrop {
     display: none !important;
   }
-  .app-bar, .sticky-footer, .bottom-nav, .report-actions-row, .search-bar-card, .toast-container {
-    display: none !important;
+  .report-fixed-top, .report-table-scroll, .screen-body, .results-table-card {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
   }
   .print-only-header {
     display: block !important;
     text-align: center;
-    margin-bottom: 16px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #0A3D82;
   }
   .print-only-header h2 {
     font-size: 18px;
-    color: #000;
+    color: #082B59;
+    margin-bottom: 3px;
   }
   .print-only-header p {
     font-size: 12px;
-    color: #444;
+    color: #475569;
   }
-  .screen-body {
-    padding: 0 !important;
-    overflow: visible !important;
+  .kpi-summary-card {
+    margin-bottom: 14px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+  .results-table-card {
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+  }
+  .results-table thead th {
+    position: static !important;
+    background: #F1F5F9 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+  }
+  .results-table td {
+    border-bottom: 1px solid #E2E8F0 !important;
   }
 }

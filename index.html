@@ -385,13 +385,23 @@
           </div>
         </form>
 
-        <div class="sticky-footer">
-          <button type="submit" form="input-qty-form" class="btn-primary-gradient btn-block" id="btn-simpan-data">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="8.5 12.5 11 15 16 9.5"/>
-            </svg>
-            <span id="btn-simpan-label">Simpan Data</span>
+        <div class="sticky-footer submit-morph-footer">
+          <button type="submit" form="input-qty-form" class="btn-primary-gradient btn-save-morph" id="btn-simpan-data">
+            <span class="save-idle-content">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="8.5 12.5 11 15 16 9.5"/>
+              </svg>
+              <span id="btn-simpan-label">Simpan Data</span>
+            </span>
+            <span class="save-spinner-content" aria-hidden="true">
+              <span class="save-morph-spinner"></span>
+            </span>
+            <span class="save-check-content" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none">
+                <path class="save-check-stroke" d="M9 18.5L15 24.5L27 12" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
           </button>
         </div>
       </section>
@@ -511,7 +521,13 @@
           <div class="app-bar-spacer"></div>
         </header>
 
-        <div class="screen-body has-sticky-and-nav">
+        <div class="report-fixed-top">
+          <!-- Print-only Header (Muncul paling atas saat Cetak) -->
+          <div class="print-only-header">
+            <h2>LAPORAN HASIL STOCK OPNAME GUDANG</h2>
+            <p id="print-timestamp"></p>
+          </div>
+
           <!-- Dual KPI Summary Card -->
           <div class="kpi-summary-card">
             <div class="kpi-col">
@@ -548,7 +564,7 @@
             </button>
           </div>
 
-          <!-- Search Data -->
+          <!-- Search Data (Sticky / Tidak ikut tergeser saat tabel di-scroll) -->
           <div class="search-bar-card compact">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="8"/>
@@ -556,14 +572,10 @@
             </svg>
             <input type="search" id="search-hasil-input" placeholder="Cari Data..." autocomplete="off" />
           </div>
+        </div>
 
-          <!-- Print-only Header -->
-          <div class="print-only-header">
-            <h2>LAPORAN HASIL STOCK OPNAME GUDANG</h2>
-            <p id="print-timestamp"></p>
-          </div>
-
-          <!-- Results Table -->
+        <div class="report-table-scroll">
+          <!-- Results Table (Hanya isi tabel yang scroll, header tabel tetap menempel) -->
           <div class="results-table-card">
             <table class="results-table" id="results-table">
               <thead>

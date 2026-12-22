@@ -427,11 +427,11 @@
     const qtyVal = Number(rawQty);
     const keterangan = $('input-keterangan').value.trim();
     const btn = $('btn-simpan-data');
-    const lbl = $('btn-simpan-label');
 
     state.isSaving = true;
     btn.disabled = true;
-    lbl.textContent = state.pendingPhoto ? 'Menyimpan & Upload Foto...' : 'Menyimpan Data...';
+    btn.classList.remove('is-saved');
+    btn.classList.add('is-saving');
 
     try {
       const res = await window.StockApi.saveOpname({
@@ -447,7 +447,7 @@
       $('saved-subtitle').textContent = 'Stock Opname untuk ' + saved.namaBarang + ' telah tercatat.';
       $('saved-no').textContent = saved.no || '-';
       $('saved-nama').textContent = saved.namaBarang || '-';
-      $('saved-qty').textContent = (saved.qty !== undefined ? saved.qty : qtyVal) + ' ' + (state.selectedItem.satuan || '');
+      $('saved-qty').textContent = (saved.qty !== undefined ? saved.qty : qtyVal) + (state.selectedItem.satuan ? (' ' + state.selectedItem.satuan) : '');
       $('saved-waktu').textContent = saved.tanggalInput || '-';
 
       if (saved.linkFoto) {
@@ -457,15 +457,23 @@
         $('saved-foto-row').classList.add('hidden');
       }
 
-      clearPendingPhoto();
-      state.selectedItem = null;
-      navigateTo('saved');
+      // Morph dari spinner ke lingkaran hijau ceklis
+      btn.classList.remove('is-saving');
+      btn.classList.add('is-saved');
+
+      setTimeout(function () {
+        clearPendingPhoto();
+        state.selectedItem = null;
+        navigateTo('saved');
+        btn.classList.remove('is-saved');
+        btn.disabled = false;
+        state.isSaving = false;
+      }, 720);
     } catch (err) {
-      showToast('Gagal menyimpan: ' + err.message, 'error');
-    } finally {
-      state.isSaving = false;
+      btn.classList.remove('is-saving', 'is-saved');
       btn.disabled = false;
-      lbl.textContent = 'Simpan Data';
+      state.isSaving = false;
+      showToast('Gagal menyimpan: ' + err.message, 'error');
     }
   }
 
