@@ -161,6 +161,10 @@ function doPost(e) {
       return jsonResponse_(handleDeleteResult_(payload));
     }
 
+    if (action === 'resetResults') {
+      return jsonResponse_(handleResetResults_());
+    }
+
     return jsonResponse_({
       success: false,
       error: 'Action POST tidak dikenali: ' + action
@@ -343,6 +347,28 @@ function handleDeleteResult_(payload) {
   return {
     success: true,
     message: 'Data berhasil dihapus.'
+  };
+}
+
+/**
+ * Menghapus semua baris data di sheet Hasil_Stok_Opname (menyisakan header baris 1).
+ */
+function handleResetResults_() {
+  const ss = getSpreadsheet_();
+  const sheet = ensureSheet_(ss, CONFIG.SHEET_HASIL, CONFIG.HEADERS_HASIL);
+  const lastRow = sheet.getLastRow();
+
+  if (lastRow > 1) {
+    const numRows = lastRow - 1;
+    sheet.getRange(2, 1, numRows, sheet.getMaxColumns()).clearContent().clearNote();
+    if (lastRow > 2) {
+      sheet.deleteRows(3, lastRow - 2);
+    }
+  }
+
+  return {
+    success: true,
+    message: 'Semua data pada sheet Hasil_Stok_Opname berhasil dibersihkan.'
   };
 }
 

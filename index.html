@@ -146,7 +146,7 @@
               </svg>
             </div>
             <div class="greeting-text">
-              <h3>Hallo, Operator</h3>
+              <h3 id="home-greeting-name">Hallo, Operator</h3>
               <p>Selamat bekerja!</p>
             </div>
           </div>
@@ -644,7 +644,20 @@
         </header>
 
         <div class="screen-body has-bottom-nav">
-          <!-- Tambah Barang Saja -->
+          <!-- Nama User -->
+          <form class="white-card" id="form-user-name">
+            <h4 class="card-section-title">Nama User</h4>
+            <p class="card-helper">Nama ini akan ditampilkan pada halaman utama aplikasi.</p>
+
+            <label class="field-label-sm" for="setting-user-name">Nama User</label>
+            <input type="text" id="setting-user-name" class="std-input" placeholder="Masukkan nama user..." required />
+
+            <button type="submit" class="btn-primary-navy btn-block">
+              Simpan Nama User
+            </button>
+          </form>
+
+          <!-- Tambah Barang -->
           <form class="white-card" id="form-add-item">
             <h4 class="card-section-title">Tambah Barang</h4>
             <p class="card-helper">Tambahkan item barang baru ke daftar stok gudang.</p>
@@ -662,6 +675,21 @@
               Simpan Barang
             </button>
           </form>
+
+          <!-- Reset Hasil Stok Opname -->
+          <div class="white-card reset-danger-card">
+            <h4 class="card-section-title">Reset Hasil Stok Opname</h4>
+            <p class="card-helper">Bersihkan seluruh data di sheet <code>Hasil_Stok_Opname</code> untuk persiapan stok opname berikutnya. Data akan otomatis di-backup terlebih dahulu.</p>
+            <button type="button" class="btn-danger-solid btn-block" id="btn-open-reset-modal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+              <span>Reset Semua Hasil Stok Opname</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -752,6 +780,29 @@
           <div class="modal-footer">
             <button type="button" class="btn-outline-danger hidden" id="btn-modal-delete">Hapus Baris</button>
             <button type="button" class="btn-primary-navy" id="btn-modal-ok">Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           POPUP VALIDASI BACKUP & RESET HASIL STOK OPNAME
+           ========================================================= -->
+      <div class="modal-backdrop hidden" id="reset-confirm-modal">
+        <div class="modal-card reset-modal-card">
+          <div class="reset-modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <h3 class="reset-modal-title">Backup &amp; Reset Data?</h3>
+          <p class="reset-modal-desc">
+            Sebelum sheet <strong>Hasil_Stok_Opname</strong> dibersihkan, file Excel hasil report akan <strong>otomatis didownload</strong> sebagai backup. Lanjutkan?
+          </p>
+          <div class="reset-modal-actions">
+            <button type="button" class="btn-outline-slate" id="btn-cancel-reset">Batal</button>
+            <button type="button" class="btn-danger-solid" id="btn-confirm-reset">Ya, Backup &amp; Reset</button>
           </div>
         </div>
       </div>

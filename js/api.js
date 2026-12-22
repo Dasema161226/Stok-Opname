@@ -73,6 +73,10 @@
     return await gasPost({ action: 'deleteResult', rowIndex: rowIndex });
   }
 
+  async function resetResults() {
+    return await gasPost({ action: 'resetResults' });
+  }
+
   /**
    * Mengompres foto kamera sebelum diunggah ke Apps Script agar cepat & ringan.
    */
@@ -128,6 +132,7 @@
     saveOpname: saveOpname,
     addItem: addItem,
     deleteResult: deleteResult,
+    resetResults: resetResults,
     compressImageFile: compressImageFile
   };
 })(window);

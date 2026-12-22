@@ -668,7 +668,7 @@ html, body {
 
 .btn-outline-danger {
   border: 1.5px solid #FECACA;
-  border-radius: 11px;
+  border-radius: 14px;
   background: #FEF2F2;
   color: #DC2626;
   font-family: inherit;
@@ -677,6 +677,91 @@ html, body {
   height: 42px;
   padding: 0 14px;
   cursor: pointer;
+}
+
+.btn-danger-solid {
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-danger-solid:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  box-shadow: 0 10px 22px rgba(220, 38, 38, 0.36);
+}
+
+.btn-danger-solid:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-danger-solid svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.reset-danger-card {
+  border-color: #FECACA;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F7 100%);
+}
+
+.reset-modal-card {
+  padding: 24px 20px 20px;
+  text-align: center;
+  border-radius: 24px;
+  animation: sheetSpringUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reset-modal-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #FEE2E2;
+  color: #DC2626;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reset-modal-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.reset-modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-900);
+}
+
+.reset-modal-desc {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-500);
+  line-height: 1.5;
+}
+
+.reset-modal-actions {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
 }
 
 /* =========================================================

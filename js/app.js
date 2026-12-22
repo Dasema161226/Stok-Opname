@@ -166,6 +166,18 @@
   /* =========================================================
      NAVIGATION & BOTTOM BAR
      ========================================================= */
+  const USER_NAME_KEY = 'so_user_name';
+
+  function getUserName() {
+    return (localStorage.getItem(USER_NAME_KEY) || '').trim() || 'Operator';
+  }
+
+  function applyUserNameToUI() {
+    const name = getUserName();
+    $('home-greeting-name').textContent = 'Hallo, ' + name;
+    $('setting-user-name').value = name;
+  }
+
   const BOTTOM_NAV_SCREENS = ['home', 'hasil', 'pengaturan', 'tentang'];
 
   function updateBottomNav(screenName) {
@@ -215,6 +227,8 @@
       loadItemsFromServer();
     } else if (screenName === 'hasil') {
       loadResultsFromServer();
+    } else if (screenName === 'pengaturan') {
+      $('setting-user-name').value = getUserName();
     }
   }
 
@@ -546,18 +560,7 @@
     state.modalRowIndex = null;
   }
 
-  function exportResultsToExcel() {
-    const source = state.filteredResults.length > 0 ? state.filteredResults : state.results;
-    if (!source || source.length === 0) {
-      showToast('Belum ada data untuk diexport.', 'error');
-      return;
-    }
-
-    if (typeof XLSX === 'undefined') {
-      showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
-      return;
-    }
-
+  function buildExcelResumeWorkbook(source, includeDetailSheet) {
     // Resume / Rekap total Qty berdasarkan Nama Barang
     const groupedMap = new Map();
     source.forEach(function (item) {
@@ -592,10 +595,86 @@
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Resume_Stock_Opname');
 
+    if (includeDetailSheet) {
+      const detailRows = source.map(function (it) {
+        return {
+          'Tanggal Input': it.tanggalInput || '',
+          'No': it.no,
+          'Nama Barang': it.namaBarang,
+          'Qty': Number(it.qty || 0),
+          'Keterangan': it.keterangan || '',
+          'Link Foto': it.linkFoto || ''
+        };
+      });
+      const detailSheet = XLSX.utils.json_to_sheet(detailRows);
+      detailSheet['!cols'] = [{ wch: 20 }, { wch: 8 }, { wch: 32 }, { wch: 10 }, { wch: 24 }, { wch: 40 }];
+      XLSX.utils.book_append_sheet(workbook, detailSheet, 'Detail_Inputan');
+    }
+
+    return { workbook: workbook, resumeCount: rows.length };
+  }
+
+  function exportResultsToExcel() {
+    const source = state.filteredResults.length > 0 ? state.filteredResults : state.results;
+    if (!source || source.length === 0) {
+      showToast('Belum ada data untuk diexport.', 'error');
+      return;
+    }
+
+    if (typeof XLSX === 'undefined') {
+      showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
+      return;
+    }
+
+    const built = buildExcelResumeWorkbook(source, false);
     const now = new Date();
     const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    XLSX.writeFile(workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
-    showToast('Resume Excel berhasil diunduh (' + rows.length + ' barang).', 'success');
+    XLSX.writeFile(built.workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
+    showToast('Resume Excel berhasil diunduh (' + built.resumeCount + ' barang).', 'success');
+  }
+
+  function openResetConfirmModal() {
+    $('reset-confirm-modal').classList.remove('hidden');
+  }
+
+  function closeResetConfirmModal() {
+    $('reset-confirm-modal').classList.add('hidden');
+  }
+
+  async function handleConfirmBackupAndReset() {
+    const btn = $('btn-confirm-reset');
+    const cancelBtn = $('btn-cancel-reset');
+    btn.disabled = true;
+    cancelBtn.disabled = true;
+    btn.textContent = 'Memproses Backup...';
+
+    try {
+      const latest = await window.StockApi.fetchResults();
+      const items = latest.items || [];
+
+      if (items.length > 0 && typeof XLSX !== 'undefined') {
+        const built = buildExcelResumeWorkbook(items, true);
+        const now = new Date();
+        const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        XLSX.writeFile(built.workbook, 'Backup_Stock_Opname_' + dateStamp + '.xlsx');
+      }
+
+      btn.textContent = 'Membersihkan Sheet...';
+      await window.StockApi.resetResults();
+
+      state.results = [];
+      state.filteredResults = [];
+      state.resultsSummary = { totalItem: 0, totalQty: 0 };
+
+      closeResetConfirmModal();
+      showToast(items.length > 0 ? 'Data di-backup ke Excel & sheet berhasil direset!' : 'Sheet Hasil_Stok_Opname sudah bersih.', 'success');
+    } catch (err) {
+      showToast('Gagal reset data: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      cancelBtn.disabled = false;
+      btn.textContent = 'Ya, Backup & Reset';
+    }
   }
 
   /* =========================================================
@@ -723,6 +802,27 @@
       }
     });
 
+    // Pengaturan: Simpan Nama User
+    $('form-user-name').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const newName = $('setting-user-name').value.trim();
+      if (!newName) {
+        showToast('Nama User tidak boleh kosong.', 'error');
+        return;
+      }
+      localStorage.setItem(USER_NAME_KEY, newName);
+      applyUserNameToUI();
+      showToast('Nama User disimpan.', 'success');
+    });
+
+    // Pengaturan: Reset Hasil Stok Opname (dengan Validasi Backup)
+    $('btn-open-reset-modal').addEventListener('click', openResetConfirmModal);
+    $('btn-cancel-reset').addEventListener('click', closeResetConfirmModal);
+    $('reset-confirm-modal').addEventListener('click', function (e) {
+      if (e.target === $('reset-confirm-modal')) closeResetConfirmModal();
+    });
+    $('btn-confirm-reset').addEventListener('click', handleConfirmBackupAndReset);
+
     // Pengaturan: Tambah Barang saja
     $('form-add-item').addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -754,6 +854,12 @@
     });
     // Handler tombol Back HP / Browser
     window.addEventListener('popstate', function (e) {
+      if (!$('reset-confirm-modal').classList.contains('hidden')) {
+        closeResetConfirmModal();
+        window.history.pushState({ screen: state.currentScreen }, '');
+        return;
+      }
+
       if (!$('detail-modal').classList.contains('hidden')) {
         closeDetailModal();
         window.history.pushState({ screen: state.currentScreen }, '');
@@ -775,6 +881,7 @@
 
   function initApp() {
     injectIllustrations();
+    applyUserNameToUI();
     bindEvents();
 
     if (window.history && window.history.replaceState) {
