@@ -980,14 +980,15 @@ html, body {
 
 .hero-action-card {
   width: 100%;
+  min-height: 116px;
   border: none;
-  border-radius: 20px;
+  border-radius: 22px;
   background: linear-gradient(135deg, #093572 0%, #0F4FA3 100%);
   color: #FFFFFF;
-  padding: 20px 20px;
+  padding: 26px 22px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(9, 53, 114, 0.25);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
@@ -1005,10 +1006,10 @@ html, body {
 }
 
 .hero-action-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1016,24 +1017,25 @@ html, body {
 }
 
 .hero-action-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 
 .hero-action-label {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .hero-label-top {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   opacity: 0.9;
 }
 
 .hero-label-main {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
