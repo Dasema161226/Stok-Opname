@@ -301,7 +301,7 @@ function handleSaveOpname_(payload) {
  */
 function handleAddItem_(payload) {
   const namaBarang = String(payload.namaBarang || '').trim();
-  const satuan = String(payload.satuan || '').trim() || 'Pcs';
+  const satuan = String(payload.satuan || '').trim();
   const linkGambar = String(payload.linkGambar || '').trim();
 
   if (!namaBarang) {
@@ -363,7 +363,7 @@ function getItemsData_() {
 
   for (let i = 0; i < values.length; i++) {
     const namaBarang = String(values[i][0] || '').trim();
-    const satuan = String(values[i][1] || '').trim() || 'Pcs';
+    const satuan = String(values[i][1] || '').trim();
     const linkGambar = String(values[i][2] || '').trim();
 
     if (!namaBarang) continue;

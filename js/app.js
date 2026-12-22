@@ -110,15 +110,27 @@
     return document.getElementById(id);
   }
 
+  let toastTimer = null;
+
   function showToast(message, type) {
     const container = $('toast-container');
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    container.innerHTML = '';
+
     const el = document.createElement('div');
     el.className = 'toast-item' + (type ? ' ' + type : '');
-    el.textContent = message;
+    el.innerHTML = '<span class="toast-dot"></span><span>' + escapeHtml(message) + '</span>';
     container.appendChild(el);
-    setTimeout(function () {
-      el.remove();
-    }, 3000);
+
+    toastTimer = setTimeout(function () {
+      el.classList.add('hiding');
+      setTimeout(function () {
+        el.remove();
+      }, 220);
+    }, 2600);
   }
 
   function escapeHtml(str) {
@@ -208,12 +220,24 @@
 
   function handleMorphEnter() {
     const btn = $('btn-masuk-app');
-    if (btn.classList.contains('morphing')) return;
+    const motoStage = $('moto-stage');
+    if (btn.classList.contains('morphing') || motoStage.classList.contains('driving')) return;
+
     btn.classList.add('morphing');
     setTimeout(function () {
+      btn.classList.add('hidden');
+      motoStage.classList.remove('hidden');
+      // Paksa reflow agar animasi jalan dari awal
+      void motoStage.offsetWidth;
+      motoStage.classList.add('driving');
+    }, 240);
+
+    setTimeout(function () {
       navigateTo('home');
-      btn.classList.remove('morphing');
-    }, 360);
+      motoStage.classList.remove('driving');
+      motoStage.classList.add('hidden');
+      btn.classList.remove('hidden', 'morphing');
+    }, 1280);
   }
 
   /* =========================================================
@@ -270,15 +294,16 @@
 
     listEl.innerHTML = state.filteredItems.map(function (item) {
       const isSelected = state.selectedItem && state.selectedItem.rowIndex === item.rowIndex && state.selectedItem.namaBarang === item.namaBarang;
+      const satuanText = String(item.satuan || '').trim() || '-';
       return `
         <div class="item-card ${isSelected ? 'selected' : ''}" data-row="${item.rowIndex}" data-nama="${escapeHtml(item.namaBarang)}">
           <div class="item-thumb">${renderItemThumbHtml(item.linkGambar)}</div>
           <div class="item-card-info">
             <div class="item-card-name">${escapeHtml(item.namaBarang)}</div>
-            <div class="item-card-satuan">Satuan: ${escapeHtml(item.satuan || 'Pcs')}</div>
+            <div class="item-card-satuan">Satuan: ${escapeHtml(satuanText)}</div>
           </div>
           <div class="item-card-status">
-            ${isSelected ? '<span class="item-check-circle">&#10003;</span>' : '&rsaquo;'}
+            ${isSelected ? '<span class="item-check-circle">&#10003;</span>' : ''}
           </div>
         </div>
       `;
@@ -317,11 +342,12 @@
     }
 
     const item = state.selectedItem;
+    const satuanClean = String(item.satuan || '').trim();
     $('selected-item-thumb').innerHTML = renderItemThumbHtml(item.linkGambar);
     $('selected-item-row-badge').textContent = 'Item #' + Math.max(1, item.rowIndex - 1);
     $('selected-item-name').textContent = item.namaBarang;
-    $('selected-item-satuan').textContent = 'Satuan : ' + (item.satuan || 'Pcs');
-    $('label-jumlah-barang').textContent = 'Jumlah Barang (' + (item.satuan || 'Pcs') + ')';
+    $('selected-item-satuan').textContent = 'Satuan : ' + (satuanClean || '-');
+    $('label-jumlah-barang').textContent = satuanClean ? ('Jumlah Barang (' + satuanClean + ')') : 'Jumlah Barang';
 
     $('input-qty-value').value = '';
     const ketEl = $('input-keterangan');
@@ -701,7 +727,7 @@
     $('form-add-item').addEventListener('submit', async function (e) {
       e.preventDefault();
       const namaBarang = $('add-nama-barang').value.trim();
-      const satuan = $('add-satuan-barang').value.trim() || 'Pcs';
+      const satuan = $('add-satuan-barang').value.trim();
       const linkGambar = $('add-link-gambar').value.trim();
       if (!namaBarang) {
         showToast('Nama Barang wajib diisi.', 'error');

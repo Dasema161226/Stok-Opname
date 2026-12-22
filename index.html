@@ -74,6 +74,52 @@
                 </span>
               </span>
             </button>
+
+            <!-- Animasi Motor Berkendara + Asap Knalpot -->
+            <div class="moto-stage hidden" id="moto-stage" aria-hidden="true">
+              <div class="moto-road"></div>
+              <div class="moto-rider" id="moto-rider">
+                <div class="smoke-trail">
+                  <span class="smoke-puff s1"></span>
+                  <span class="smoke-puff s2"></span>
+                  <span class="smoke-puff s3"></span>
+                  <span class="smoke-puff s4"></span>
+                </div>
+                <svg class="moto-svg" viewBox="0 0 120 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Roda Belakang & Depan -->
+                  <g class="wheel-spin-back">
+                    <circle cx="28" cy="56" r="13" fill="#1E293B"/>
+                    <circle cx="28" cy="56" r="7" fill="#CBD5E1"/>
+                    <circle cx="28" cy="56" r="2.5" fill="#0F172A"/>
+                    <line x1="28" y1="49" x2="28" y2="63" stroke="#64748B" stroke-width="1.5"/>
+                    <line x1="21" y1="56" x2="35" y2="56" stroke="#64748B" stroke-width="1.5"/>
+                  </g>
+                  <g class="wheel-spin-front">
+                    <circle cx="94" cy="56" r="13" fill="#1E293B"/>
+                    <circle cx="94" cy="56" r="7" fill="#CBD5E1"/>
+                    <circle cx="94" cy="56" r="2.5" fill="#0F172A"/>
+                    <line x1="94" y1="49" x2="94" y2="63" stroke="#64748B" stroke-width="1.5"/>
+                    <line x1="87" y1="56" x2="101" y2="56" stroke="#64748B" stroke-width="1.5"/>
+                  </g>
+                  <!-- Knalpot -->
+                  <path d="M12 52L30 49V54L12 56Z" fill="#64748B"/>
+                  <!-- Box Gudang di Belakang Motor -->
+                  <rect x="18" y="25" width="22" height="17" rx="3" fill="#F5B731" stroke="#D97706" stroke-width="1.5"/>
+                  <path d="M26 25H32V31L29 29.5L26 31V25Z" fill="#B45309"/>
+                  <!-- Bodi Motor -->
+                  <path d="M25 46C34 38 48 38 58 43L76 34L86 38L94 55H84L76 44L60 54H32L25 46Z" fill="#1D6FE2"/>
+                  <path d="M72 22L82 36L95 55" stroke="#0A3D82" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="70" y="20" width="11" height="4" rx="2" fill="#0F172A"/>
+                  <!-- Lampu Depan -->
+                  <ellipse cx="89" cy="36" rx="4" ry="3" fill="#FEF08A"/>
+                  <!-- Pengendara & Helm -->
+                  <path d="M44 41L50 26L63 26L60 43Z" fill="#0A3D82"/>
+                  <path d="M56 28L71 25" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
+                  <circle cx="55" cy="16" r="8" fill="#093572"/>
+                  <path d="M57 12C61 12 63 14 63 17H56V12H57Z" fill="#93C5FD"/>
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -208,8 +254,8 @@
           </div>
         </div>
 
-        <div class="screen-body has-sticky-footer">
-          <!-- Search input -->
+        <!-- Sticky Search Header (Tetap terlihat saat list di-scroll) -->
+        <div class="cari-sticky-header">
           <div class="search-bar-card">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="8"/>
@@ -219,11 +265,13 @@
             <button type="button" class="clear-search-btn hidden" id="clear-search-barang" aria-label="Hapus pencarian">&times;</button>
           </div>
 
-          <div class="section-header-row">
+          <div class="section-header-row sticky-label-row">
             <h3 class="section-label">Hasil Pencarian</h3>
             <span class="count-pill" id="items-count-badge">0 Barang</span>
           </div>
+        </div>
 
+        <div class="screen-body has-sticky-footer cari-list-body">
           <!-- Items List -->
           <div class="items-list" id="items-list">
             <!-- Rendered dynamically -->
@@ -281,13 +329,13 @@
             <div class="selected-item-info">
               <p class="selected-item-code" id="selected-item-row-badge">Barang Terpilih</p>
               <h3 class="selected-item-name" id="selected-item-name">-</h3>
-              <span class="satuan-badge" id="selected-item-satuan">Satuan : Pcs</span>
+              <span class="satuan-badge" id="selected-item-satuan">Satuan : -</span>
             </div>
           </div>
 
           <!-- Jumlah Barang Input (Keyboard Angka Saja, Tanpa Stepper) -->
           <div class="form-field-block">
-            <label for="input-qty-value" class="field-label" id="label-jumlah-barang">Jumlah Barang (Pcs)</label>
+            <label for="input-qty-value" class="field-label" id="label-jumlah-barang">Jumlah Barang</label>
             <div class="qty-input-box">
               <input
                 type="text"
@@ -501,6 +549,27 @@
             </div>
           </div>
 
+          <!-- Action Bar Download & Cetak (Di atas kotak pencarian) -->
+          <div class="report-actions-row top">
+            <button type="button" class="btn-outline-slate" id="btn-download-excel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download</span>
+            </button>
+
+            <button type="button" class="btn-primary-gradient" id="btn-cetak-hasil">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>Cetak</span>
+            </button>
+          </div>
+
           <!-- Search Data -->
           <div class="search-bar-card compact">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -531,27 +600,6 @@
                 <!-- Rendered dynamically -->
               </tbody>
             </table>
-          </div>
-
-          <!-- Action Bar Download & Cetak (Mengikuti Visual Hasil Stock Opname) -->
-          <div class="report-actions-row">
-            <button type="button" class="btn-outline-slate" id="btn-download-excel">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              <span>Download</span>
-            </button>
-
-            <button type="button" class="btn-primary-gradient" id="btn-cetak-hasil">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                <polyline points="6 9 6 2 18 2 18 9"/>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                <rect x="6" y="14" width="12" height="8"/>
-              </svg>
-              <span>Cetak</span>
-            </button>
           </div>
         </div>
       </section>
@@ -604,8 +652,8 @@
             <label class="field-label-sm" for="add-nama-barang">Nama Barang</label>
             <input type="text" id="add-nama-barang" class="std-input" placeholder="Contoh: Lakban Bening 48mm" required />
 
-            <label class="field-label-sm" for="add-satuan-barang">Satuan</label>
-            <input type="text" id="add-satuan-barang" class="std-input" placeholder="Contoh: Pcs / Box / Rim / Roll" required />
+            <label class="field-label-sm" for="add-satuan-barang">Satuan (Opsional)</label>
+            <input type="text" id="add-satuan-barang" class="std-input" placeholder="Contoh: Pcs / Box / Rim / Roll" />
 
             <label class="field-label-sm" for="add-link-gambar">Link Gambar (Opsional)</label>
             <input type="url" id="add-link-gambar" class="std-input" placeholder="https://drive.google.com/..." />
