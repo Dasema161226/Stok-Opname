@@ -782,72 +782,94 @@ html, body {
 .submit-morph-footer {
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .btn-save-morph {
   width: 100%;
-  height: 50px;
+  max-width: 420px;
+  height: 52px;
   border-radius: 16px;
   position: relative;
   overflow: hidden;
+  padding: 0;
+  will-change: max-width, border-radius, transform;
   transition:
-    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.3s ease,
-    box-shadow 0.3s ease,
-    transform 0.2s ease;
+    max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.32s ease,
+    box-shadow 0.32s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-save-morph .save-idle-content,
 .btn-save-morph .save-spinner-content,
 .btn-save-morph .save-check-content {
-  display: inline-flex;
+  position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-save-morph .save-idle-content {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .btn-save-morph .save-spinner-content,
 .btn-save-morph .save-check-content {
-  display: none;
+  opacity: 0;
+  transform: scale(0.65);
 }
 
 .btn-save-morph.is-saving,
 .btn-save-morph.is-saved {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border-radius: 50%;
+  max-width: 52px;
+  border-radius: 26px;
   opacity: 1 !important;
+  transform: translateY(0) !important;
 }
 
 .btn-save-morph.is-saving .save-idle-content,
 .btn-save-morph.is-saved .save-idle-content {
-  display: none;
+  opacity: 0;
+  transform: scale(0.75);
 }
 
 .btn-save-morph.is-saving .save-spinner-content {
-  display: inline-flex;
+  opacity: 1;
+  transform: scale(1);
 }
 
 .save-morph-spinner {
   width: 24px;
   height: 24px;
-  border: 3px solid rgba(255, 255, 255, 0.35);
+  border: 3px solid rgba(255, 255, 255, 0.32);
   border-top-color: #FFFFFF;
+  border-right-color: #FFFFFF;
   border-radius: 50%;
-  animation: btnSpin 0.72s linear infinite;
+  animation: saveSpin 0.72s linear infinite;
+}
+
+@keyframes saveSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .btn-save-morph.is-saved {
   background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%) !important;
   box-shadow: 0 10px 26px rgba(34, 197, 94, 0.42);
-  transform: scale(1.06);
+  transform: scale(1.08) !important;
 }
 
 .btn-save-morph.is-saved .save-check-content {
-  display: inline-flex;
+  opacity: 1;
+  transform: scale(1);
 }
 
 .btn-save-morph.is-saved .save-check-content svg {
@@ -858,7 +880,10 @@ html, body {
 .save-check-stroke {
   stroke-dasharray: 32;
   stroke-dashoffset: 32;
-  animation: drawSaveCheck 0.38s 0.06s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.btn-save-morph.is-saved .save-check-stroke {
+  animation: drawSaveCheck 0.4s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes drawSaveCheck {
