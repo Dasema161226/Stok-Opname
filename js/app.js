@@ -170,12 +170,34 @@
     });
   }
 
-  function navigateTo(screenName) {
+  function navigateTo(screenName, options) {
+    options = options || {};
+    const prevScreen = state.currentScreen;
+
     document.querySelectorAll('.screen').forEach(function (sec) {
       sec.classList.toggle('active', sec.dataset.screen === screenName);
     });
     state.currentScreen = screenName;
     updateBottomNav(screenName);
+
+    // Kelola riwayat Back HP / browser agar Back membawa ke Home dulu sebelum keluar
+    if (!options.fromPopState && window.history && window.history.pushState) {
+      if (screenName === 'home') {
+        if (prevScreen === 'welcome' || prevScreen === 'splash') {
+          window.history.replaceState({ screen: 'home' }, '');
+        } else if (prevScreen !== 'home') {
+          window.history.replaceState({ screen: 'home' }, '');
+        }
+      } else if (screenName !== 'welcome' && screenName !== 'splash') {
+        if (prevScreen === 'home') {
+          window.history.pushState({ screen: screenName }, '');
+        } else if (screenName === 'input-qty' && prevScreen === 'cari-barang') {
+          window.history.pushState({ screen: screenName }, '');
+        } else {
+          window.history.replaceState({ screen: screenName }, '');
+        }
+      }
+    }
 
     if (screenName === 'cari-barang') {
       loadItemsFromServer();
@@ -510,24 +532,44 @@
       return;
     }
 
-    const rows = source.map(function (item) {
-      return {
-        'No': item.no,
-        'Nama Barang': item.namaBarang,
-        'Qty': Number(item.qty || 0)
-      };
+    // Resume / Rekap total Qty berdasarkan Nama Barang
+    const groupedMap = new Map();
+    source.forEach(function (item) {
+      const displayName = String(item.namaBarang || '').trim();
+      if (!displayName) return;
+      const key = displayName.toLowerCase();
+      const qty = Number(item.qty || 0);
+      if (groupedMap.has(key)) {
+        const existing = groupedMap.get(key);
+        existing.qty += isNaN(qty) ? 0 : qty;
+      } else {
+        groupedMap.set(key, {
+          namaBarang: displayName,
+          qty: isNaN(qty) ? 0 : qty
+        });
+      }
+    });
+
+    const rows = [];
+    let no = 1;
+    groupedMap.forEach(function (entry) {
+      rows.push({
+        'No': no++,
+        'Nama Barang': entry.namaBarang,
+        'Qty': entry.qty
+      });
     });
 
     const worksheet = XLSX.utils.json_to_sheet(rows, { header: ['No', 'Nama Barang', 'Qty'] });
     worksheet['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 12 }];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil_Stock_Opname');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Resume_Stock_Opname');
 
     const now = new Date();
     const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    XLSX.writeFile(workbook, 'Hasil_Stock_Opname_' + dateStamp + '.xlsx');
-    showToast('File Excel berhasil diunduh.', 'success');
+    XLSX.writeFile(workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
+    showToast('Resume Excel berhasil diunduh (' + rows.length + ' barang).', 'success');
   }
 
   /* =========================================================
@@ -575,19 +617,12 @@
       state.selectedItem = null;
       navigateTo('cari-barang');
     });
-    $('btn-home-refresh').addEventListener('click', function () {
-      state.items = [];
-      showToast('Data siap disegarkan.', 'success');
-    });
 
     // Step 1: Cari Barang
     $('search-barang-input').addEventListener('input', applyItemSearch);
     $('clear-search-barang').addEventListener('click', function () {
       $('search-barang-input').value = '';
       applyItemSearch();
-    });
-    $('btn-refresh-items').addEventListener('click', function () {
-      loadItemsFromServer(true);
     });
     $('btn-pilih-barang').addEventListener('click', goToInputQty);
 
@@ -637,7 +672,6 @@
 
     // Screen 7: Report / Hasil Stock Opname
     $('search-hasil-input').addEventListener('input', applyResultsSearch);
-    $('btn-refresh-results').addEventListener('click', loadResultsFromServer);
     $('btn-download-excel').addEventListener('click', exportResultsToExcel);
     $('btn-cetak-hasil').addEventListener('click', function () {
       $('print-timestamp').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
@@ -692,11 +726,34 @@
         btn.textContent = 'Simpan Barang';
       }
     });
+    // Handler tombol Back HP / Browser
+    window.addEventListener('popstate', function (e) {
+      if (!$('detail-modal').classList.contains('hidden')) {
+        closeDetailModal();
+        window.history.pushState({ screen: state.currentScreen }, '');
+        return;
+      }
+
+      if (state.currentScreen === 'input-qty') {
+        navigateTo('cari-barang', { fromPopState: true });
+        return;
+      }
+
+      if (state.currentScreen !== 'home' && state.currentScreen !== 'welcome' && state.currentScreen !== 'splash') {
+        const nextScreen = (e.state && e.state.screen) ? e.state.screen : 'home';
+        const target = (nextScreen === 'welcome' || nextScreen === 'splash') ? 'home' : nextScreen;
+        navigateTo(target, { fromPopState: true });
+      }
+    });
   }
 
   function initApp() {
     injectIllustrations();
     bindEvents();
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({ screen: 'welcome' }, '');
+    }
 
     setTimeout(function () {
       if (state.currentScreen === 'splash') {

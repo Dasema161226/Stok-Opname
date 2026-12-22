@@ -87,12 +87,7 @@
         <header class="app-bar">
           <div class="app-bar-spacer"></div>
           <h2 class="app-bar-title">Stock Opname</h2>
-          <button type="button" class="app-bar-btn" id="btn-home-refresh" aria-label="Segarkan Data">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="23 4 23 10 17 10"/>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
-          </button>
+          <div class="app-bar-spacer"></div>
         </header>
 
         <div class="screen-body home-body has-bottom-nav">
@@ -192,12 +187,7 @@
             </svg>
           </button>
           <h2 class="app-bar-title">Stock Opname</h2>
-          <button type="button" class="app-bar-btn" id="btn-refresh-items" aria-label="Muat Ulang Daftar Barang" title="Muat ulang dari Daftar_Barang">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="23 4 23 10 17 10"/>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
-          </button>
+          <div class="app-bar-spacer"></div>
         </header>
 
         <!-- Stepper -->
@@ -492,12 +482,7 @@
             </svg>
           </button>
           <h2 class="app-bar-title">Hasil Stock Opname</h2>
-          <button type="button" class="app-bar-btn" id="btn-refresh-results" aria-label="Muat Ulang Hasil">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="23 4 23 10 17 10"/>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
-          </button>
+          <div class="app-bar-spacer"></div>
         </header>
 
         <div class="screen-body has-sticky-and-nav">
@@ -651,16 +636,15 @@
           <div class="white-card center-card">
             <div class="brand-logo-wrap brand-logo-md" id="tentang-logo"></div>
             <h3 class="about-title">Stock Opname Gudang</h3>
-            <p class="about-ver">Versi 1.1 &bull; GitHub Pages + Google Apps Script</p>
           </div>
 
           <div class="white-card">
             <h4 class="card-section-title">Alur Kerja Aplikasi</h4>
             <ol class="about-steps">
               <li>Klik <strong>Mulai Stock Opname</strong> di menu utama atau tab <strong>Stok Opname</strong> di bawah.</li>
-              <li>Pilih barang dari sheet <code>Daftar_Barang</code>.</li>
+              <li>Pilih barang</li>
               <li>Masukkan jumlah fisik (<strong>Qty</strong>), keterangan opsional, dan foto dokumentasi.</li>
-              <li>Data teks tersimpan ke sheet <code>Hasil_Stok_Opname</code>, sedangkan foto tersimpan ke folder Google Drive <strong>Dokumentasi Stok Opname</strong>.</li>
+              <li>Data teks tersimpan</li>
               <li>Buka tab <strong>Report</strong> untuk melihat hasil, cetak laporan, atau download Excel (<code>No</code>, <code>Nama Barang</code>, <code>Qty</code>).</li>
             </ol>
           </div>
