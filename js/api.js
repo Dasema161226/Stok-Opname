@@ -13,13 +13,13 @@
     }
     const sep = baseUrl.indexOf('?') > -1 ? '&' : '?';
     const url = baseUrl + sep + 'action=' + encodeURIComponent(action) + '&_ts=' + Date.now();
-    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' dari Google Apps Script');
+      throw new Error('HTTP ' + res.status + ' dari server');
     }
     const data = await res.json();
     if (!data.success) {
-      throw new Error(data.error || 'Terjadi kesalahan pada server Apps Script.');
+      throw new Error(data.error || 'Terjadi kesalahan pada server.');
     }
     return data;
   }
@@ -33,19 +33,44 @@
     const res = await fetch(baseUrl, {
       method: 'POST',
       redirect: 'follow',
+      cache: 'no-store',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8'
       },
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error('HTTP ' + res.status + ' dari Google Apps Script');
+      throw new Error('HTTP ' + res.status + ' dari server');
     }
     const data = await res.json();
     if (!data.success) {
-      throw new Error(data.error || 'Gagal memproses data di Apps Script.');
+      throw new Error(data.error || 'Gagal memproses data.');
     }
     return data;
+  }
+
+  async function gasPostNoCorsFallback(payload) {
+    const baseUrl = getGasUrl();
+    await fetch(baseUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  function isNetworkFetchError(err) {
+    const msg = String((err && err.message) || err || '').toLowerCase();
+    return err instanceof TypeError || msg.indexOf('failed to fetch') > -1 || msg.indexOf('networkerror') > -1 || msg.indexOf('load failed') > -1;
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
   }
 
   async function fetchItems() {
@@ -61,20 +86,116 @@
     };
   }
 
+  function findLatestMatchingResult(items, namaBarang, qty) {
+    const targetName = String(namaBarang || '').trim().toLowerCase();
+    const targetQty = Number(qty);
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (
+        String(it.namaBarang || '').trim().toLowerCase() === targetName &&
+        Number(it.qty) === targetQty
+      ) {
+        return it;
+      }
+    }
+    return null;
+  }
+
   async function saveOpname(payload) {
-    return await gasPost(Object.assign({ action: 'saveOpname' }, payload));
+    const fullPayload = Object.assign({ action: 'saveOpname' }, payload);
+    try {
+      return await gasPost(fullPayload);
+    } catch (err) {
+      if (!isNetworkFetchError(err)) {
+        throw err;
+      }
+
+      // Pada Google Apps Script, POST sering sukses tersimpan di server lalu gagal baca redirect 302 (Failed to fetch).
+      // Verifikasi lewat GET sebelum menyimpulkan gagal atau mengulang kirim.
+      await sleep(500);
+      let latest = await fetchResults();
+      let matched = findLatestMatchingResult(latest.items, payload.namaBarang, payload.qty);
+      if (matched) {
+        return { success: true, data: matched };
+      }
+
+      // Jika belum masuk sementara koneksi online, kirim fallback mode no-cors sekali lalu verifikasi ulang
+      await gasPostNoCorsFallback(fullPayload);
+      await sleep(1200);
+      latest = await fetchResults();
+      matched = findLatestMatchingResult(latest.items, payload.namaBarang, payload.qty);
+      if (matched) {
+        return { success: true, data: matched };
+      }
+
+      throw new Error('Tidak dapat memastikan data tersimpan. Periksa koneksi lalu cek Report.');
+    }
   }
 
   async function addItem(payload) {
-    return await gasPost(Object.assign({ action: 'addItem' }, payload));
+    const fullPayload = Object.assign({ action: 'addItem' }, payload);
+    try {
+      return await gasPost(fullPayload);
+    } catch (err) {
+      if (!isNetworkFetchError(err)) throw err;
+
+      await sleep(500);
+      let items = await fetchItems();
+      const target = String(payload.namaBarang || '').trim().toLowerCase();
+      if (items.some(function (it) { return String(it.namaBarang || '').trim().toLowerCase() === target; })) {
+        return { success: true };
+      }
+
+      await gasPostNoCorsFallback(fullPayload);
+      await sleep(1000);
+      items = await fetchItems();
+      if (items.some(function (it) { return String(it.namaBarang || '').trim().toLowerCase() === target; })) {
+        return { success: true };
+      }
+      throw err;
+    }
   }
 
   async function deleteResult(rowIndex) {
-    return await gasPost({ action: 'deleteResult', rowIndex: rowIndex });
+    const fullPayload = { action: 'deleteResult', rowIndex: rowIndex };
+    try {
+      return await gasPost(fullPayload);
+    } catch (err) {
+      if (!isNetworkFetchError(err)) throw err;
+
+      await sleep(500);
+      let res = await fetchResults();
+      if (!res.items.some(function (it) { return Number(it.rowIndex) === Number(rowIndex); })) {
+        return { success: true };
+      }
+
+      await gasPostNoCorsFallback(fullPayload);
+      await sleep(1000);
+      return { success: true };
+    }
   }
 
   async function resetResults() {
-    return await gasPost({ action: 'resetResults' });
+    const fullPayload = { action: 'resetResults' };
+    try {
+      return await gasPost(fullPayload);
+    } catch (err) {
+      if (!isNetworkFetchError(err)) throw err;
+
+      await sleep(500);
+      let res = await fetchResults();
+      if ((res.items || []).length === 0) {
+        return { success: true };
+      }
+
+      await gasPostNoCorsFallback(fullPayload);
+      await sleep(1200);
+      res = await fetchResults();
+      if ((res.items || []).length === 0) {
+        return { success: true };
+      }
+      throw err;
+    }
   }
 
   /**
