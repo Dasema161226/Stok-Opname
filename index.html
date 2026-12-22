@@ -22,45 +22,21 @@
     <div class="app-shell" id="app-shell">
 
       <!-- =========================================================
-           SCREEN 1: SPLASH SCREEN
+           SCREEN 1: HALAMAN PEMBUKA + TOMBOL MASUK
            ========================================================= -->
-      <section class="screen active" id="screen-splash" data-screen="splash">
+      <section class="screen active" id="screen-welcome" data-screen="welcome">
         <div class="splash-bg-warehouse" aria-hidden="true"></div>
-        <div class="splash-content">
-          <div class="brand-logo-wrap brand-logo-lg" id="splash-logo"></div>
-          <h1 class="brand-title">Stock Opname</h1>
-          <p class="brand-subtitle">Gudang</p>
-          <p class="brand-tagline">Akurat, Cepat dan Efisien</p>
-          <div class="tagline-swoosh" aria-hidden="true">
-            <svg viewBox="0 0 220 18" fill="none">
-              <path d="M8 12C64 3 145 2 212 9" stroke="#F5B731" stroke-width="4.5" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="splash-loader">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-        <div class="splash-wave" aria-hidden="true">
-          <svg viewBox="0 0 430 130" preserveAspectRatio="none">
-            <path d="M0,78 C120,42 290,92 430,22 L430,130 L0,130 Z" fill="#F5B731"/>
-            <path d="M0,92 C140,122 285,36 430,68 L430,130 L0,130 Z" fill="#093877"/>
-          </svg>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SCREEN 2: WELCOME / MASUK (TANPA LOGIN, MOTION MORPHING)
-           ========================================================= -->
-      <section class="screen" id="screen-welcome" data-screen="welcome">
-        <div class="top-accent-strip"></div>
         <div class="welcome-scroll">
-          <div class="welcome-morph-blob" aria-hidden="true"></div>
-
           <div class="login-header">
             <div class="brand-logo-wrap brand-logo-lg" id="welcome-logo"></div>
-            <h2 class="brand-title">Stock Opname</h2>
+            <h1 class="brand-title">Stock Opname</h1>
             <p class="brand-subtitle">Gudang</p>
             <p class="brand-tagline">Akurat, Cepat dan Efisien</p>
+            <div class="tagline-swoosh" aria-hidden="true">
+              <svg viewBox="0 0 220 18" fill="none">
+                <path d="M8 12C64 3 145 2 212 9" stroke="#F5B731" stroke-width="4.5" stroke-linecap="round"/>
+              </svg>
+            </div>
           </div>
 
           <div class="welcome-cta-wrap">
@@ -88,7 +64,6 @@
                   <span class="smoke-puff s4"></span>
                 </div>
                 <svg class="moto-svg" viewBox="0 0 120 74" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Roda Belakang & Depan -->
                   <g class="wheel-spin-back">
                     <circle cx="28" cy="56" r="13" fill="#1E293B"/>
                     <circle cx="28" cy="56" r="7" fill="#CBD5E1"/>
@@ -103,18 +78,13 @@
                     <line x1="94" y1="49" x2="94" y2="63" stroke="#64748B" stroke-width="1.5"/>
                     <line x1="87" y1="56" x2="101" y2="56" stroke="#64748B" stroke-width="1.5"/>
                   </g>
-                  <!-- Knalpot -->
                   <path d="M12 52L30 49V54L12 56Z" fill="#64748B"/>
-                  <!-- Box Gudang di Belakang Motor -->
                   <rect x="18" y="25" width="22" height="17" rx="3" fill="#F5B731" stroke="#D97706" stroke-width="1.5"/>
                   <path d="M26 25H32V31L29 29.5L26 31V25Z" fill="#B45309"/>
-                  <!-- Bodi Motor -->
                   <path d="M25 46C34 38 48 38 58 43L76 34L86 38L94 55H84L76 44L60 54H32L25 46Z" fill="#1D6FE2"/>
                   <path d="M72 22L82 36L95 55" stroke="#0A3D82" stroke-width="4" stroke-linecap="round"/>
                   <rect x="70" y="20" width="11" height="4" rx="2" fill="#0F172A"/>
-                  <!-- Lampu Depan -->
                   <ellipse cx="89" cy="36" rx="4" ry="3" fill="#FEF08A"/>
-                  <!-- Pengendara & Helm -->
                   <path d="M44 41L50 26L63 26L60 43Z" fill="#0A3D82"/>
                   <path d="M56 28L71 25" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
                   <circle cx="55" cy="16" r="8" fill="#093572"/>
@@ -125,7 +95,13 @@
           </div>
         </div>
 
-        <div class="bottom-forklift-bg" id="welcome-forklift-bg" aria-hidden="true"></div>
+        <div class="bottom-forklift-bg welcome-forklift-layer" id="welcome-forklift-bg" aria-hidden="true"></div>
+        <div class="splash-wave" aria-hidden="true">
+          <svg viewBox="0 0 430 130" preserveAspectRatio="none">
+            <path d="M0,78 C120,42 290,92 430,22 L430,130 L0,130 Z" fill="#F5B731"/>
+            <path d="M0,92 C140,122 285,36 430,68 L430,130 L0,130 Z" fill="#093877"/>
+          </svg>
+        </div>
       </section>
 
       <!-- =========================================================

@@ -3,7 +3,7 @@
  */
 (function () {
   const state = {
-    currentScreen: 'splash',
+    currentScreen: 'welcome',
     items: [],
     filteredItems: [],
     selectedItem: null,
@@ -680,7 +680,6 @@
      INIT & EVENT LISTENERS
      ========================================================= */
   function injectIllustrations() {
-    $('splash-logo').innerHTML = SVG.brandLogo;
     $('welcome-logo').innerHTML = SVG.brandLogo;
     $('tentang-logo').innerHTML = SVG.brandLogo;
     $('welcome-forklift-bg').innerHTML = SVG.warehouseForkliftBg;
@@ -708,12 +707,7 @@
       });
     });
 
-    // Splash tap to skip
-    $('screen-splash').addEventListener('click', function () {
-      navigateTo('welcome');
-    });
-
-    // Tombol Masuk dengan Motion Morphing
+    // Tombol Masuk dengan animasi motor
     $('btn-masuk-app').addEventListener('click', handleMorphEnter);
 
     // Home actions
@@ -963,12 +957,6 @@
     if (window.history && window.history.replaceState) {
       window.history.replaceState({ screen: 'welcome' }, '');
     }
-
-    setTimeout(function () {
-      if (state.currentScreen === 'splash') {
-        navigateTo('welcome');
-      }
-    }, 1500);
   }
 
   document.addEventListener('DOMContentLoaded', initApp);
