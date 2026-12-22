@@ -878,10 +878,87 @@
     });
   }
 
+  /* =========================================================
+     AUTO-UPDATE & SERVICE WORKER (PWA)
+     ========================================================= */
+  const BUILD_SIG_KEY = 'so_build_signature';
+  let swRegistration = null;
+  let isCheckingUpdate = false;
+
+  async function fetchRemoteBuildSignature() {
+    const targets = ['./index.html', './js/app.js', './css/styles.css'];
+    const parts = await Promise.all(
+      targets.map(async function (path) {
+        const res = await fetch(path + '?_chk=' + Date.now(), {
+          method: 'HEAD',
+          cache: 'no-store'
+        });
+        return (res.headers.get('etag') || res.headers.get('last-modified') || '');
+      })
+    );
+    return parts.join('|');
+  }
+
+  async function checkForAppUpdate() {
+    if (isCheckingUpdate || !navigator.onLine) return;
+    if (window.location.protocol === 'file:') return;
+    isCheckingUpdate = true;
+
+    try {
+      if (swRegistration) {
+        swRegistration.update().catch(function () {});
+      }
+
+      const remoteSig = await fetchRemoteBuildSignature();
+      if (!remoteSig || remoteSig === '||') return;
+
+      const savedSig = localStorage.getItem(BUILD_SIG_KEY);
+      if (!savedSig) {
+        localStorage.setItem(BUILD_SIG_KEY, remoteSig);
+        return;
+      }
+
+      if (savedSig !== remoteSig) {
+        localStorage.setItem(BUILD_SIG_KEY, remoteSig);
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }
+        showToast('Memperbarui ke versi terbaru...', 'success');
+        setTimeout(function () {
+          window.location.reload();
+        }, 700);
+      }
+    } catch (err) {
+      // Abaikan saat offline / jaringan tidak stabil
+    } finally {
+      isCheckingUpdate = false;
+    }
+  }
+
+  function initServiceWorkerAndAutoUpdate() {
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then(function (reg) {
+          swRegistration = reg;
+        })
+        .catch(function () {});
+    }
+
+    setTimeout(checkForAppUpdate, 2200);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        checkForAppUpdate();
+      }
+    });
+  }
+
   function initApp() {
     injectIllustrations();
     applyUserNameToUI();
     bindEvents();
+    initServiceWorkerAndAutoUpdate();
 
     if (window.history && window.history.replaceState) {
       window.history.replaceState({ screen: 'welcome' }, '');

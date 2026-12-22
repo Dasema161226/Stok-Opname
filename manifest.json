@@ -1,10 +1,26 @@
 {
+  "id": "./",
   "name": "Stock Opname Gudang",
   "short_name": "Stock Opname",
   "description": "Aplikasi Stock Opname Gudang - Akurat, Cepat dan Efisien",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0A3D82",
+  "background_color": "#093572",
   "theme_color": "#0A3D82",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
