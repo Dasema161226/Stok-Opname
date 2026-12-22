@@ -26,6 +26,22 @@ function setupDriveFolder() {
 }
 
 /**
+ * Penjaga otomatis agar Supabase Free Plan tidak pernah auto-pause walau jarang dibuka.
+ * Jalankan 1x untuk memberi izin, lalu pasang Time-driven Trigger (setiap 12 jam) di menu Triggers.
+ */
+function keepSupabaseAlive() {
+  const url = 'https://yuqocldjxopzawfsthcq.supabase.co/rest/v1/daftar_barang?select=id&limit=1';
+  const res = UrlFetchApp.fetch(url, {
+    method: 'get',
+    headers: {
+      'apikey': 'sb_publishable_HLEGt3cS4-tOCHjBjcm0lw_6QS_H7Zj'
+    },
+    muteHttpExceptions: true
+  });
+  Logger.log('Supabase keep-alive HTTP: ' + res.getResponseCode());
+}
+
+/**
  * HTTP GET Handler - Cek status koneksi & folder Google Drive.
  */
 function doGet() {
