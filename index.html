@@ -647,13 +647,12 @@
           <!-- Nama User -->
           <form class="white-card" id="form-user-name">
             <h4 class="card-section-title">Nama User</h4>
-            <p class="card-helper">Nama ini akan ditampilkan pada halaman utama aplikasi.</p>
+            <p class="card-helper">Ditampilkan pada sapaan di menu utama.</p>
 
-            <label class="field-label-sm" for="setting-user-name">Nama User</label>
-            <input type="text" id="setting-user-name" class="std-input" placeholder="Masukkan nama user..." required />
+            <input type="text" id="setting-user-name" class="std-input" placeholder="Masukkan nama Anda..." required />
 
             <button type="submit" class="btn-primary-navy btn-block">
-              Simpan Nama User
+              Simpan Nama
             </button>
           </form>
 
@@ -679,7 +678,7 @@
           <!-- Reset Hasil Stok Opname -->
           <div class="white-card reset-danger-card">
             <h4 class="card-section-title">Reset Hasil Stok Opname</h4>
-            <p class="card-helper">Bersihkan seluruh data di sheet <code>Hasil_Stok_Opname</code> untuk persiapan stok opname berikutnya. Data akan otomatis di-backup terlebih dahulu.</p>
+            <p class="card-helper">Bersihkan seluruh riwayat hasil stok opname untuk persiapan stok opname berikutnya.</p>
             <button type="button" class="btn-danger-solid btn-block" id="btn-open-reset-modal">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="3 6 5 6 21 6"/>
@@ -798,7 +797,7 @@
           </div>
           <h3 class="reset-modal-title">Backup &amp; Reset Data?</h3>
           <p class="reset-modal-desc">
-            Sebelum sheet <strong>Hasil_Stok_Opname</strong> dibersihkan, file Excel hasil report akan <strong>otomatis didownload</strong> sebagai backup. Lanjutkan?
+            Data hasil stok opname akan <strong>otomatis diunduh ke Excel</strong> sebagai cadangan sebelum dibersihkan. Lanjutkan?
           </p>
           <div class="reset-modal-actions">
             <button type="button" class="btn-outline-slate" id="btn-cancel-reset">Batal</button>

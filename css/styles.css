@@ -715,6 +715,20 @@ html, body {
   flex-shrink: 0;
 }
 
+.btn-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.6px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  display: inline-block;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
 .reset-danger-card {
   border-color: #FECACA;
   background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F7 100%);

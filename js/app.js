@@ -260,7 +260,7 @@
   async function loadItemsFromServer(forceRefresh) {
     const listEl = $('items-list');
     if (forceRefresh || state.items.length === 0) {
-      listEl.innerHTML = '<div class="empty-state-box">Memuat daftar barang dari Google Sheets...</div>';
+      listEl.innerHTML = '<div class="empty-state-box">Memuat daftar barang...</div>';
     }
 
     try {
@@ -270,7 +270,7 @@
     } catch (err) {
       listEl.innerHTML = `
         <div class="empty-state-box">
-          <strong>Gagal memuat Daftar_Barang</strong>
+          <strong>Gagal memuat daftar barang</strong>
           <span>${escapeHtml(err.message)}</span>
         </div>
       `;
@@ -646,7 +646,7 @@
     const cancelBtn = $('btn-cancel-reset');
     btn.disabled = true;
     cancelBtn.disabled = true;
-    btn.textContent = 'Memproses Backup...';
+    btn.innerHTML = '<span class="btn-spinner" aria-label="Memproses"></span>';
 
     try {
       const latest = await window.StockApi.fetchResults();
@@ -659,7 +659,6 @@
         XLSX.writeFile(built.workbook, 'Backup_Stock_Opname_' + dateStamp + '.xlsx');
       }
 
-      btn.textContent = 'Membersihkan Sheet...';
       await window.StockApi.resetResults();
 
       state.results = [];
@@ -667,7 +666,7 @@
       state.resultsSummary = { totalItem: 0, totalQty: 0 };
 
       closeResetConfirmModal();
-      showToast(items.length > 0 ? 'Data di-backup ke Excel & sheet berhasil direset!' : 'Sheet Hasil_Stok_Opname sudah bersih.', 'success');
+      showToast(items.length > 0 ? 'Data berhasil di-backup & direset!' : 'Data hasil stok opname sudah bersih.', 'success');
     } catch (err) {
       showToast('Gagal reset data: ' + err.message, 'error');
     } finally {
