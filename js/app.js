@@ -251,7 +251,7 @@
       motoStage.classList.remove('driving');
       motoStage.classList.add('hidden');
       btn.classList.remove('hidden', 'morphing');
-    }, 1280);
+    }, 2300);
   }
 
   /* =========================================================

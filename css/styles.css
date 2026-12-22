@@ -310,7 +310,7 @@ html, body {
 }
 
 .moto-stage.driving .moto-rider {
-  animation: motoDriveAcross 1.05s cubic-bezier(0.32, 0.04, 0.45, 0.98) forwards;
+  animation: motoDriveAcross 2.1s cubic-bezier(0.25, 0.1, 0.35, 1) forwards;
 }
 
 .moto-svg {
@@ -347,10 +347,10 @@ html, body {
   opacity: 0;
 }
 
-.moto-stage.driving .smoke-puff.s1 { animation: smokePuff 0.55s ease-out infinite; }
-.moto-stage.driving .smoke-puff.s2 { animation: smokePuff 0.55s 0.14s ease-out infinite; }
-.moto-stage.driving .smoke-puff.s3 { animation: smokePuff 0.55s 0.28s ease-out infinite; }
-.moto-stage.driving .smoke-puff.s4 { animation: smokePuff 0.55s 0.42s ease-out infinite; }
+.moto-stage.driving .smoke-puff.s1 { animation: smokePuff 0.75s ease-out infinite; }
+.moto-stage.driving .smoke-puff.s2 { animation: smokePuff 0.75s 0.18s ease-out infinite; }
+.moto-stage.driving .smoke-puff.s3 { animation: smokePuff 0.75s 0.36s ease-out infinite; }
+.moto-stage.driving .smoke-puff.s4 { animation: smokePuff 0.75s 0.54s ease-out infinite; }
 
 @keyframes motoDriveAcross {
   0% {
