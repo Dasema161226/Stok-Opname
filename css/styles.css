@@ -2189,6 +2189,10 @@ html, body {
   box-shadow: 0 0 0 3px rgba(29, 111, 226, 0.12);
 }
 
+.input-uppercase {
+  text-transform: uppercase;
+}
+
 .about-title {
   font-size: 18px;
   font-weight: 800;

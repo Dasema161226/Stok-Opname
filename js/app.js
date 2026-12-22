@@ -944,10 +944,24 @@
     });
     $('btn-confirm-reset').addEventListener('click', handleConfirmBackupAndReset);
 
+    // Pengaturan: Paksa Nama Barang selalu HURUF KAPITAL
+    const addNamaInput = $('add-nama-barang');
+    addNamaInput.addEventListener('input', function () {
+      const start = addNamaInput.selectionStart;
+      const end = addNamaInput.selectionEnd;
+      const upper = addNamaInput.value.toUpperCase();
+      if (addNamaInput.value !== upper) {
+        addNamaInput.value = upper;
+        if (typeof start === 'number' && typeof end === 'number') {
+          addNamaInput.setSelectionRange(start, end);
+        }
+      }
+    });
+
     // Pengaturan: Tambah Barang saja
     $('form-add-item').addEventListener('submit', async function (e) {
       e.preventDefault();
-      const namaBarang = $('add-nama-barang').value.trim();
+      const namaBarang = $('add-nama-barang').value.trim().toUpperCase();
       const satuan = $('add-satuan-barang').value.trim();
       const linkGambar = $('add-link-gambar').value.trim();
       if (!namaBarang) {
