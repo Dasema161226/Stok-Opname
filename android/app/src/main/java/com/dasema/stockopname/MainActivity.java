@@ -272,10 +272,19 @@ public class MainActivity extends AppCompatActivity {
                     }
                 } else {
                     File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                    if (!downloadsDir.exists()) downloadsDir.mkdirs();
+                    if (downloadsDir == null || (!downloadsDir.exists() && !downloadsDir.mkdirs())) {
+                        downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    }
                     File outFile = new File(downloadsDir, fileName);
                     try (FileOutputStream fos = new FileOutputStream(outFile)) {
                         fos.write(bytes);
+                    } catch (SecurityException se) {
+                        File appDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                        if (appDir != null && !appDir.exists()) appDir.mkdirs();
+                        File fallbackFile = new File(appDir, fileName);
+                        try (FileOutputStream fos2 = new FileOutputStream(fallbackFile)) {
+                            fos2.write(bytes);
+                        }
                     }
                 }
 

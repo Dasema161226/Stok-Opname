@@ -10,6 +10,7 @@
     results: [],
     filteredResults: [],
     resultsSummary: { totalItem: 0, totalQty: 0 },
+    pendingBackupItems: [],
     pendingPhoto: null, // { dataUrl, mimeType, sizeKb, name }
     isSaving: false,
     modalRowIndex: null
@@ -622,9 +623,33 @@
         filename,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
-      return;
+      return true;
     }
-    XLSX.writeFile(workbook, filename);
+
+    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([wbout], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return true;
+  }
+
+  function makeDateTimeStamp() {
+    const now = new Date();
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return (
+      now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + '_' +
+      p(now.getHours()) + p(now.getMinutes()) + p(now.getSeconds())
+    );
   }
 
   function exportResultsToExcel() {
@@ -640,14 +665,45 @@
     }
 
     const built = buildExcelResumeWorkbook(source, false);
-    const now = new Date();
-    const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    saveWorkbookFile(built.workbook, 'Resume_Stock_Opname_' + dateStamp + '.xlsx');
+    saveWorkbookFile(built.workbook, 'Resume_Stock_Opname_' + makeDateTimeStamp() + '.xlsx');
     showToast('Resume Excel berhasil diunduh (' + built.resumeCount + ' barang).', 'success');
   }
 
-  function openResetConfirmModal() {
-    $('reset-confirm-modal').classList.remove('hidden');
+  async function openResetConfirmModal() {
+    const modal = $('reset-confirm-modal');
+    const descEl = modal.querySelector('.reset-modal-desc');
+    const confirmBtn = $('btn-confirm-reset');
+    const cancelBtn = $('btn-cancel-reset');
+
+    state.pendingBackupItems = [];
+    descEl.innerHTML = 'Memeriksa data tersimpan...';
+    confirmBtn.classList.remove('hidden');
+    confirmBtn.disabled = true;
+    cancelBtn.textContent = 'Batal';
+    modal.classList.remove('hidden');
+
+    try {
+      const latest = await window.StockApi.fetchResults();
+      const items = latest.items || [];
+      state.pendingBackupItems = items;
+
+      if (items.length > 0) {
+        descEl.innerHTML =
+          'Ditemukan <strong>' + items.length + ' data</strong> hasil stok opname. ' +
+          'File Excel akan <strong>otomatis diunduh</strong> sebagai cadangan sebelum data dibersihkan. Lanjutkan?';
+        confirmBtn.classList.remove('hidden');
+        confirmBtn.disabled = false;
+        cancelBtn.textContent = 'Batal';
+      } else {
+        descEl.innerHTML = 'Saat ini belum ada data hasil stok opname yang tersimpan (0 data).';
+        confirmBtn.classList.add('hidden');
+        cancelBtn.textContent = 'Tutup';
+      }
+    } catch (err) {
+      descEl.innerHTML = 'Gagal memeriksa data: ' + escapeHtml(err.message);
+      confirmBtn.classList.add('hidden');
+      cancelBtn.textContent = 'Tutup';
+    }
   }
 
   function closeResetConfirmModal() {
@@ -657,29 +713,38 @@
   async function handleConfirmBackupAndReset() {
     const btn = $('btn-confirm-reset');
     const cancelBtn = $('btn-cancel-reset');
+    const items = state.pendingBackupItems || [];
+
+    // Jalankan download secara sinkron tepat saat klik agar tidak diblokir browser mobile
+    let didDownload = false;
+    if (items.length > 0) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap. Periksa koneksi internet.', 'error');
+        return;
+      }
+      const built = buildExcelResumeWorkbook(items, true);
+      didDownload = saveWorkbookFile(built.workbook, 'Backup_Stock_Opname_' + makeDateTimeStamp() + '.xlsx');
+    }
+
     btn.disabled = true;
     cancelBtn.disabled = true;
     btn.innerHTML = '<span class="btn-loading-dots" aria-label="Memuat"><span></span><span></span><span></span></span>';
 
     try {
-      const latest = await window.StockApi.fetchResults();
-      const items = latest.items || [];
-
-      if (items.length > 0 && typeof XLSX !== 'undefined') {
-        const built = buildExcelResumeWorkbook(items, true);
-        const now = new Date();
-        const dateStamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        saveWorkbookFile(built.workbook, 'Backup_Stock_Opname_' + dateStamp + '.xlsx');
+      if (items.length > 0) {
+        await window.StockApi.resetResults();
       }
-
-      await window.StockApi.resetResults();
 
       state.results = [];
       state.filteredResults = [];
+      state.pendingBackupItems = [];
       state.resultsSummary = { totalItem: 0, totalQty: 0 };
 
       closeResetConfirmModal();
-      showToast(items.length > 0 ? 'Data berhasil di-backup & direset!' : 'Data hasil stok opname sudah bersih.', 'success');
+      showToast(
+        didDownload ? 'Backup Excel terunduh & data berhasil direset!' : 'Belum ada data untuk di-backup.',
+        'success'
+      );
     } catch (err) {
       showToast('Gagal reset data: ' + err.message, 'error');
     } finally {
