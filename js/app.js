@@ -347,7 +347,7 @@
     $('selected-item-row-badge').textContent = 'Item #' + Math.max(1, item.rowIndex - 1);
     $('selected-item-name').textContent = item.namaBarang;
     $('selected-item-satuan').textContent = 'Satuan : ' + (satuanClean || '-');
-    $('label-jumlah-barang').textContent = satuanClean ? ('Jumlah Barang (' + satuanClean + ')') : 'Jumlah Barang';
+    $('label-jumlah-barang').textContent = 'Jumlah Barang';
 
     $('input-qty-value').value = '';
     const ketEl = $('input-keterangan');

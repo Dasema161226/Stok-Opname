@@ -122,14 +122,13 @@ html, body {
    ========================================================= */
 .app-bar {
   flex-shrink: 0;
-  height: 58px;
+  height: 70px;
   background: linear-gradient(180deg, #083370 0%, #0D4794 100%);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10px;
-  box-shadow: 0 3px 10px rgba(8, 51, 112, 0.2);
+  padding: 0 12px 14px;
   z-index: 10;
 }
 
@@ -282,14 +281,14 @@ html, body {
 }
 
 /* =========================================================
-   SCREEN 2: WELCOME (TOMBOL MASUK + MOTION MORPHING)
+   SCREEN 2: WELCOME (TOMBOL MASUK + MOTOR BERKENDARA)
    ========================================================= */
 #screen-welcome {
-  background: linear-gradient(180deg, #F8FAFE 0%, #EEF3FA 100%);
+  background: #093572;
 }
 
 .top-accent-strip {
-  height: 18px;
+  height: 38px;
   background: linear-gradient(180deg, #083370 0%, #0D4794 100%);
   flex-shrink: 0;
 }
@@ -298,39 +297,27 @@ html, body {
   position: relative;
   z-index: 2;
   flex: 1;
-  padding: 46px 26px 32px;
+  margin-top: -18px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #F8FAFE 0%, #EEF3FA 100%);
+  padding: 40px 26px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  overflow: hidden;
 }
 
 .welcome-morph-blob {
   position: absolute;
-  width: 260px;
-  height: 260px;
+  width: 240px;
+  height: 240px;
   top: 14%;
-  background: radial-gradient(circle, rgba(29, 111, 226, 0.14) 0%, rgba(245, 183, 49, 0.08) 55%, transparent 72%);
-  border-radius: 54% 46% 62% 38% / 44% 58% 42% 56%;
-  animation: blobMorph 7s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(29, 111, 226, 0.10) 0%, rgba(245, 183, 49, 0.06) 55%, transparent 72%);
+  border-radius: 50%;
   pointer-events: none;
   z-index: 0;
-}
-
-@keyframes blobMorph {
-  0% {
-    border-radius: 54% 46% 62% 38% / 44% 58% 42% 56%;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-  50% {
-    border-radius: 42% 58% 46% 54% / 58% 42% 58% 42%;
-    transform: translateY(-10px) scale(1.06) rotate(8deg);
-  }
-  100% {
-    border-radius: 60% 40% 52% 48% / 40% 62% 38% 60%;
-    transform: translateY(4px) scale(0.97) rotate(-6deg);
-  }
 }
 
 .login-header {
@@ -462,36 +449,31 @@ html, body {
 .btn-morph-enter {
   position: relative;
   width: 230px;
-  height: 58px;
+  height: 54px;
   border: none;
   background: transparent;
   cursor: pointer;
   padding: 0;
   outline: none;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-morph-enter .morph-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, #093572 0%, #1D6FE2 55%, #0D4BA0 100%);
-  background-size: 200% 200%;
-  border-radius: 30px 24px 32px 22px;
-  box-shadow: 0 14px 30px rgba(13, 75, 160, 0.32);
-  animation: morphShape 5s ease-in-out infinite, gradientShift 4s ease infinite;
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(135deg, #093572 0%, #1D6FE2 100%);
+  border-radius: 16px;
+  box-shadow: 0 12px 26px rgba(13, 75, 160, 0.28);
+  transition: background 0.22s ease, box-shadow 0.22s ease, border-radius 0.25s ease, transform 0.22s ease;
 }
 
-@keyframes morphShape {
-  0%   { border-radius: 30px 22px 32px 20px; transform: scale(1); }
-  50%  { border-radius: 22px 32px 24px 30px; transform: scale(1.025); }
-  100% { border-radius: 30px 22px 32px 20px; transform: scale(1); }
+.btn-morph-enter:hover .morph-bg {
+  background: linear-gradient(135deg, #1152A8 0%, #2563EB 100%);
+  box-shadow: 0 14px 32px rgba(29, 111, 226, 0.42);
 }
 
-@keyframes gradientShift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.btn-morph-enter:hover {
+  transform: translateY(-2px);
 }
 
 .btn-morph-enter .morph-content {
@@ -607,7 +589,8 @@ html, body {
 .btn-primary-gradient:hover:not(:disabled),
 .btn-primary-navy:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(13, 75, 160, 0.34);
+  background: linear-gradient(135deg, #1664C0 0%, #2563EB 100%);
+  box-shadow: 0 10px 24px rgba(29, 111, 226, 0.42);
 }
 
 .btn-primary-gradient svg,
@@ -701,10 +684,16 @@ html, body {
    ========================================================= */
 .screen-body {
   position: relative;
-  z-index: 2;
+  z-index: 12;
   flex: 1;
   overflow-y: auto;
-  padding: 18px 18px 20px;
+  padding: 20px 18px 20px;
+  background: var(--bg-page);
+}
+
+.app-bar + .screen-body {
+  margin-top: -14px;
+  border-radius: 24px 24px 0 0;
 }
 
 .screen-body.has-sticky-footer {
@@ -773,18 +762,19 @@ html, body {
 }
 
 .bottom-nav-item:hover {
-  background: #F1F6FE;
-  color: var(--navy-800);
+  background: #DBEAFE;
+  color: #083370;
 }
 
 .bottom-nav-item:hover svg {
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.06);
 }
 
 .bottom-nav-item.active {
-  color: var(--navy-800);
+  color: #FFFFFF;
   font-weight: 800;
-  background: var(--blue-50);
+  background: linear-gradient(135deg, #093572 0%, #1D6FE2 100%);
+  box-shadow: 0 4px 12px rgba(29, 111, 226, 0.28);
 }
 
 .bottom-nav-item:active {
@@ -859,7 +849,8 @@ html, body {
 
 .hero-action-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(9, 53, 114, 0.32);
+  background: linear-gradient(135deg, #0D4BA0 0%, #1D6FE2 100%);
+  box-shadow: 0 14px 30px rgba(29, 111, 226, 0.38);
 }
 
 .hero-action-card:active {
@@ -929,8 +920,13 @@ html, body {
 
 .menu-tile:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: #BFDBFE;
+  background: #DBEAFE;
+  box-shadow: 0 10px 24px rgba(29, 111, 226, 0.22);
+  border-color: #2563EB;
+}
+
+.menu-tile:hover span {
+  color: #083370;
 }
 
 .menu-tile:active {
@@ -961,10 +957,14 @@ html, body {
    STEPPER BAR (CARI BARANG & INPUT QTY)
    ========================================================= */
 .stepper-bar {
+  position: relative;
+  z-index: 12;
   flex-shrink: 0;
   background: #FFFFFF;
+  border-radius: 24px 24px 0 0;
+  margin-top: -14px;
   border-bottom: 1px solid var(--border);
-  padding: 12px 18px 10px;
+  padding: 16px 18px 10px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1141,7 +1141,9 @@ html, body {
 
 .item-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: #EFF6FF;
+  border-color: #3B82F6;
+  box-shadow: 0 8px 18px rgba(29, 111, 226, 0.16);
 }
 
 .item-card:active {
