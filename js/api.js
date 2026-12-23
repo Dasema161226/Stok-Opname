@@ -252,8 +252,8 @@
    * Mengompres foto kamera sebelum diunggah ke Apps Script agar cepat & ringan.
    */
   function compressImageFile(file, maxDim, quality) {
-    maxDim = maxDim || 1280;
-    quality = quality || 0.78;
+    maxDim = maxDim || 1024;
+    quality = quality || 0.72;
 
     return new Promise(function (resolve, reject) {
       const reader = new FileReader();

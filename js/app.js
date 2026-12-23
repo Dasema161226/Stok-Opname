@@ -169,6 +169,25 @@
      NAVIGATION & BOTTOM BAR
      ========================================================= */
   const USER_NAME_KEY = 'so_user_name';
+  const ITEMS_CACHE_KEY = 'so_cached_items_v1';
+  const RESULTS_CACHE_KEY = 'so_cached_results_v1';
+
+  function readJsonCache(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJsonCache(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      // Abaikan jika storage penuh
+    }
+  }
 
   function getUserName() {
     return (localStorage.getItem(USER_NAME_KEY) || '').trim() || 'Operator';
@@ -267,25 +286,42 @@
   }
 
   /* =========================================================
-     STEP 1: CARI BARANG (DARI SHEET Daftar_Barang)
+     STEP 1: CARI BARANG (INSTANT CACHE + BACKGROUND SYNC)
      ========================================================= */
   async function loadItemsFromServer(forceRefresh) {
     const listEl = $('items-list');
-    if (forceRefresh || state.items.length === 0) {
-      listEl.innerHTML = '<div class="empty-state-box">Memuat daftar barang...</div>';
+    if (state.items.length === 0) {
+      const cached = readJsonCache(ITEMS_CACHE_KEY, []);
+      if (cached.length > 0) {
+        state.items = cached;
+        applyItemSearch();
+      } else {
+        listEl.innerHTML = '<div class="empty-state-box">Memuat daftar barang...</div>';
+      }
+    } else if (!forceRefresh) {
+      applyItemSearch();
     }
 
     try {
       const items = await window.StockApi.fetchItems();
-      state.items = items;
-      applyItemSearch();
+      const prevJson = JSON.stringify(state.items);
+      const nextJson = JSON.stringify(items);
+      if (prevJson !== nextJson || state.items.length === 0) {
+        state.items = items;
+        writeJsonCache(ITEMS_CACHE_KEY, items);
+        if (state.currentScreen === 'cari-barang') {
+          applyItemSearch();
+        }
+      }
     } catch (err) {
-      listEl.innerHTML = `
-        <div class="empty-state-box">
-          <strong>Gagal memuat daftar barang</strong>
-          <span>${escapeHtml(err.message)}</span>
-        </div>
-      `;
+      if (state.items.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state-box">
+            <strong>Gagal memuat daftar barang</strong>
+            <span>${escapeHtml(err.message)}</span>
+          </div>
+        `;
+      }
     }
   }
 
@@ -334,26 +370,6 @@
         </div>
       `;
     }).join('');
-
-    listEl.querySelectorAll('.item-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        const row = Number(card.dataset.row);
-        const nama = card.dataset.nama;
-        const found = state.items.find(function (it) {
-          return it.rowIndex === row && it.namaBarang === nama;
-        });
-        if (!found) return;
-
-        if (state.selectedItem && state.selectedItem.rowIndex === found.rowIndex && state.selectedItem.namaBarang === found.namaBarang) {
-          goToInputQty();
-          return;
-        }
-
-        state.selectedItem = found;
-        renderItemsList();
-        $('btn-pilih-barang').disabled = false;
-      });
-    });
 
     $('btn-pilih-barang').disabled = !state.selectedItem;
   }
@@ -412,7 +428,7 @@
     if (!file) return;
     try {
       showToast('Memproses foto...', '');
-      const compressed = await window.StockApi.compressImageFile(file, 1280, 0.78);
+      const compressed = await window.StockApi.compressImageFile(file, 1024, 0.72);
       state.pendingPhoto = compressed;
       $('photo-preview-img').src = compressed.dataUrl;
       $('photo-meta-name').textContent = compressed.name;
@@ -468,6 +484,14 @@
         $('saved-foto-row').classList.add('hidden');
       }
 
+      // Optimistic cache update agar Report langsung terbaru
+      if (saved && saved.namaBarang) {
+        state.results.push(saved);
+        state.resultsSummary.totalItem = state.results.length;
+        state.resultsSummary.totalQty = Number(state.resultsSummary.totalQty || 0) + Number(saved.qty || 0);
+        writeJsonCache(RESULTS_CACHE_KEY, { items: state.results, summary: state.resultsSummary });
+      }
+
       // Morph dari spinner ke lingkaran hijau ceklis
       btn.classList.remove('is-saving');
       btn.classList.add('is-saved');
@@ -479,7 +503,7 @@
         btn.classList.remove('is-saved');
         btn.disabled = false;
         state.isSaving = false;
-      }, 720);
+      }, 450);
     } catch (err) {
       btn.classList.remove('is-saving', 'is-saved');
       btn.disabled = false;
@@ -491,21 +515,39 @@
   /* =========================================================
      SCREEN 7: REPORT / HASIL STOCK OPNAME & EKSPOR EXCEL
      ========================================================= */
+  function applyResultsHeaderSummary() {
+    $('hasil-total-item').textContent = state.resultsSummary.totalItem + ' Barang';
+    $('hasil-total-qty').textContent = Number(state.resultsSummary.totalQty || 0).toLocaleString('id-ID') + ' Unit';
+  }
+
   async function loadResultsFromServer() {
     const tbody = $('results-tbody');
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#64748B;">Memuat hasil Stock Opname...</td></tr>';
+    const cached = readJsonCache(RESULTS_CACHE_KEY, null);
+
+    if (state.results.length === 0 && cached && Array.isArray(cached.items)) {
+      state.results = cached.items;
+      state.resultsSummary = cached.summary || { totalItem: 0, totalQty: 0 };
+      applyResultsHeaderSummary();
+      applyResultsSearch();
+    } else if (state.results.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#64748B;">Memuat hasil Stock Opname...</td></tr>';
+    } else {
+      applyResultsHeaderSummary();
+      applyResultsSearch();
+    }
 
     try {
       const res = await window.StockApi.fetchResults();
       state.results = res.items || [];
       state.resultsSummary = res.summary || { totalItem: 0, totalQty: 0 };
+      writeJsonCache(RESULTS_CACHE_KEY, { items: state.results, summary: state.resultsSummary });
 
-      $('hasil-total-item').textContent = state.resultsSummary.totalItem + ' Barang';
-      $('hasil-total-qty').textContent = Number(state.resultsSummary.totalQty || 0).toLocaleString('id-ID') + ' Unit';
-
+      applyResultsHeaderSummary();
       applyResultsSearch();
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:#DC2626;">Gagal memuat hasil: ${escapeHtml(err.message)}</td></tr>`;
+      if (state.results.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:#DC2626;">Gagal memuat hasil: ${escapeHtml(err.message)}</td></tr>`;
+      }
     }
   }
 
@@ -545,14 +587,6 @@
         </tr>
       `;
     }).join('');
-
-    tbody.querySelectorAll('tr').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        const idx = Number(tr.dataset.idx);
-        const item = state.filteredResults[idx];
-        if (item) openResultDetailModal(item);
-      });
-    });
   }
 
   function openResultDetailModal(row) {
@@ -610,6 +644,10 @@
 
     try {
       await window.StockApi.deleteResult(rowIndex);
+      state.results = state.results.filter(function (r) { return Number(r.rowIndex) !== Number(rowIndex); });
+      state.resultsSummary.totalItem = state.results.length;
+      state.resultsSummary.totalQty = state.results.reduce(function (acc, r) { return acc + Number(r.qty || 0); }, 0);
+      writeJsonCache(RESULTS_CACHE_KEY, { items: state.results, summary: state.resultsSummary });
       closeDeleteRowModal();
       closeDetailModal();
       showToast('Baris data berhasil dihapus.', 'success');
@@ -802,6 +840,7 @@
       state.filteredResults = [];
       state.pendingBackupItems = [];
       state.resultsSummary = { totalItem: 0, totalQty: 0 };
+      writeJsonCache(RESULTS_CACHE_KEY, { items: [], summary: state.resultsSummary });
 
       closeResetConfirmModal();
       showToast(
@@ -857,13 +896,42 @@
       navigateTo('cari-barang');
     });
 
-    // Step 1: Cari Barang
+    // Step 1: Cari Barang (Event delegation untuk performa cepat)
+    $('items-list').addEventListener('click', function (e) {
+      const card = e.target.closest('.item-card');
+      if (!card) return;
+      const row = Number(card.dataset.row);
+      const nama = card.dataset.nama;
+      const found = state.items.find(function (it) {
+        return it.rowIndex === row && it.namaBarang === nama;
+      });
+      if (!found) return;
+
+      if (state.selectedItem && state.selectedItem.rowIndex === found.rowIndex && state.selectedItem.namaBarang === found.namaBarang) {
+        goToInputQty();
+        return;
+      }
+
+      state.selectedItem = found;
+      renderItemsList();
+      $('btn-pilih-barang').disabled = false;
+    });
+
     $('search-barang-input').addEventListener('input', applyItemSearch);
     $('clear-search-barang').addEventListener('click', function () {
       $('search-barang-input').value = '';
       applyItemSearch();
     });
     $('btn-pilih-barang').addEventListener('click', goToInputQty);
+
+    // Event delegation untuk tabel hasil Report
+    $('results-tbody').addEventListener('click', function (e) {
+      const tr = e.target.closest('tr[data-idx]');
+      if (!tr) return;
+      const idx = Number(tr.dataset.idx);
+      const item = state.filteredResults[idx];
+      if (item) openResultDetailModal(item);
+    });
 
     // Step 2: Input Qty (Angka saja, tanpa huruf)
     const qtyInput = $('input-qty-value');
@@ -985,11 +1053,19 @@
       btn.textContent = 'Menyimpan...';
 
       try {
-        await window.StockApi.addItem({ namaBarang, satuan, linkGambar });
+        const added = await window.StockApi.addItem({ namaBarang, satuan, linkGambar });
         $('add-nama-barang').value = '';
         $('add-satuan-barang').value = '';
         $('add-link-gambar').value = '';
-        state.items = [];
+        if (added && added.data) {
+          state.items.push(added.data);
+          state.items.sort(function (a, b) {
+            return a.namaBarang.localeCompare(b.namaBarang);
+          });
+          writeJsonCache(ITEMS_CACHE_KEY, state.items);
+        } else {
+          state.items = [];
+        }
         showToast('Barang berhasil ditambahkan!', 'success');
       } catch (err) {
         showToast('Gagal menambah barang: ' + err.message, 'error');
@@ -1142,6 +1218,18 @@
     bindEvents();
     applyUserNameToUI();
     initServiceWorkerAndAutoUpdate();
+
+    // Preload daftar barang di latar belakang agar menu Stok Opname langsung siap
+    setTimeout(function () {
+      if (navigator.onLine && state.items.length === 0) {
+        window.StockApi.fetchItems().then(function (items) {
+          if (Array.isArray(items) && items.length > 0) {
+            state.items = items;
+            writeJsonCache(ITEMS_CACHE_KEY, items);
+          }
+        }).catch(function () {});
+      }
+    }, 600);
 
     if (window.history && window.history.replaceState) {
       window.history.replaceState({ screen: 'welcome' }, '');
