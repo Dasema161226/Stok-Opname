@@ -180,9 +180,14 @@
 
   function applyUserNameToUI() {
     const name = getUserName();
-    $('home-greeting-name').textContent = 'Hallo, ' + name;
-    $('setting-user-name').value = name;
-    $('reset-settings-card').classList.toggle('hidden', !canResetOpname(name));
+    const greetingEl = $('home-greeting-name');
+    if (greetingEl) greetingEl.textContent = 'Hallo, ' + name;
+    const userInput = $('setting-user-name');
+    if (userInput) userInput.value = name;
+    const resetCard = $('reset-settings-card') || document.querySelector('.reset-danger-card');
+    if (resetCard) {
+      resetCard.classList.toggle('hidden', !canResetOpname(name));
+    }
   }
 
   const BOTTOM_NAV_SCREENS = ['home', 'hasil', 'pengaturan', 'tentang'];
@@ -1093,6 +1098,10 @@
       }
 
       if (savedSig !== remoteSig) {
+        const motoStage = $('moto-stage');
+        const isBusy = state.isSaving || (motoStage && motoStage.classList.contains('driving'));
+        if (isBusy) return;
+
         localStorage.setItem(BUILD_SIG_KEY, remoteSig);
         if ('caches' in window) {
           const keys = await caches.keys();
@@ -1101,7 +1110,7 @@
         showToast('Memperbarui ke versi terbaru...', 'success');
         setTimeout(function () {
           window.location.reload();
-        }, 700);
+        }, 500);
       }
     } catch (err) {
       // Abaikan saat offline / jaringan tidak stabil
@@ -1120,7 +1129,7 @@
         .catch(function () {});
     }
 
-    setTimeout(checkForAppUpdate, 2200);
+    setTimeout(checkForAppUpdate, 300);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
         checkForAppUpdate();
@@ -1130,8 +1139,8 @@
 
   function initApp() {
     injectIllustrations();
-    applyUserNameToUI();
     bindEvents();
+    applyUserNameToUI();
     initServiceWorkerAndAutoUpdate();
 
     if (window.history && window.history.replaceState) {
