@@ -174,10 +174,15 @@
     return (localStorage.getItem(USER_NAME_KEY) || '').trim() || 'Operator';
   }
 
+  function canResetOpname(name) {
+    return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase() === 'dasema hulu';
+  }
+
   function applyUserNameToUI() {
     const name = getUserName();
     $('home-greeting-name').textContent = 'Hallo, ' + name;
     $('setting-user-name').value = name;
+    $('reset-settings-card').classList.toggle('hidden', !canResetOpname(name));
   }
 
   const BOTTOM_NAV_SCREENS = ['home', 'hasil', 'pengaturan', 'tentang'];
@@ -230,7 +235,7 @@
     } else if (screenName === 'hasil') {
       loadResultsFromServer();
     } else if (screenName === 'pengaturan') {
-      $('setting-user-name').value = getUserName();
+      applyUserNameToUI();
     }
   }
 
@@ -722,6 +727,7 @@
   }
 
   async function openResetConfirmModal() {
+    if (!canResetOpname(getUserName())) return;
     const modal = $('reset-confirm-modal');
     const descEl = modal.querySelector('.reset-modal-desc');
     const confirmBtn = $('btn-confirm-reset');
