@@ -662,20 +662,26 @@
   }
 
   function buildExcelResumeWorkbook(source, includeDetailSheet) {
-    // Resume / Rekap total Qty berdasarkan Nama Barang
+    // Resume / Rekap total Qty & gabungan Keterangan berdasarkan Nama Barang
     const groupedMap = new Map();
     source.forEach(function (item) {
       const displayName = String(item.namaBarang || '').trim();
       if (!displayName) return;
       const key = displayName.toLowerCase();
       const qty = Number(item.qty || 0);
+      const ket = String(item.keterangan || '').trim();
+
       if (groupedMap.has(key)) {
         const existing = groupedMap.get(key);
         existing.qty += isNaN(qty) ? 0 : qty;
+        if (ket && existing.kets.indexOf(ket) === -1) {
+          existing.kets.push(ket);
+        }
       } else {
         groupedMap.set(key, {
           namaBarang: displayName,
-          qty: isNaN(qty) ? 0 : qty
+          qty: isNaN(qty) ? 0 : qty,
+          kets: ket ? [ket] : []
         });
       }
     });
@@ -686,12 +692,13 @@
       rows.push({
         'No': no++,
         'Nama Barang': entry.namaBarang,
-        'Qty': entry.qty
+        'Qty': entry.qty,
+        'Keterangan': entry.kets.join('; ')
       });
     });
 
-    const worksheet = XLSX.utils.json_to_sheet(rows, { header: ['No', 'Nama Barang', 'Qty'] });
-    worksheet['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 12 }];
+    const worksheet = XLSX.utils.json_to_sheet(rows, { header: ['No', 'Nama Barang', 'Qty', 'Keterangan'] });
+    worksheet['!cols'] = [{ wch: 8 }, { wch: 36 }, { wch: 12 }, { wch: 30 }];
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Resume_Stock_Opname');
